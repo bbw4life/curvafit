@@ -8,14 +8,7 @@ function isCurvafitDigitalEbookProduct(productOrId) {
     settings.digital_ebook_product_ids.includes(productId);
 }
 
-// ══════════════════════════════════════════════════════════════
-//  DESKTOP — liens de pages (page/, products/, collections/, blog/) en
-//  nouvel onglet. Sur mobile (≤768px, même seuil que le reste du
-//  site), comportement inchangé — navigation dans le même onglet.
-//  Délégation globale au clic plutôt que target="_blank" en dur sur
-//  chaque <a> : un seul endroit à maintenir, et le comportement
-//  mobile reste garanti même si une page oublie l'attribut
-// ══════════════════════════════════════════════════════════════
+// Ouvre les pages de contenu dans un nouvel onglet sur ordinateur.
 (function openPageLinksInNewTabOnDesktop() {
   document.addEventListener('click', function (e) {
     if (window.innerWidth <= 768) return; // mobile : comportement inchangé
@@ -87,12 +80,7 @@ if ('serviceWorker' in navigator) {
         }
       }, 200);
     }
-    // "Shop Now" avec un onglet déjà ouvert : la page se charge de naviguer
-    // elle-même via location.href plutôt que le service worker via
-    // client.navigate() — cet appel échoue silencieusement dans la plupart
-    // des navigateurs quand il suit un focus() dans le même handler
-    // (l'activation utilisateur transitoire du clic sur la notif n'autorise
-    // qu'un seul appel consommateur : focus() OU navigate(), pas les deux).
+    // La page cible gère sa navigation pour garantir l'ouverture du lien.
     if (event.data && event.data.type === 'NAVIGATE_TO') {
       // Filet de sécurité : URL absente/invalide → page d'accueil plutôt
       // que de ne rien faire.
@@ -176,39 +164,6 @@ async function bbwInitCartPushReminder() {
     bbwInitCartPushReminder();
   }
 }
-
-async function bbwSubscribeGeneral() {
-  if (!('serviceWorker' in navigator) || !('PushManager' in window)) return;
-  if (Notification.permission === 'denied') return;
-
-  try {
-    const registration = await navigator.serviceWorker.register('/sw-push.js');
-    let subscription = await registration.pushManager.getSubscription();
-
-    if (!subscription) {
-      if (Notification.permission !== 'granted') {
-        const permission = await Notification.requestPermission();
-        if (permission !== 'granted') return;
-      }
-      subscription = await registration.pushManager.subscribe({
-        userVisibleOnly: true,
-        applicationServerKey: bbwUrlBase64ToUint8Array(BBW_VAPID_PUBLIC_KEY)
-      });
-    }
-
-    const deviceId = bbwGetPushDeviceId();
-    const currentCart = JSON.parse(localStorage.getItem('cart') || '[]');
-
-    await fetch('/save-push-subscription', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ deviceId, subscription, cart: currentCart })
-    });
-  } catch (e) {
-    console.warn('[PushGeneral] init failed:', e.message);
-  }
-}
-
 
 function bbwShowPromoWarningPopup(code, balance) {
   if (document.getElementById('bbw-promo-popup-overlay')) {
@@ -752,12 +707,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   let products = [];
 
-  // Choix homme/femme pour le cadeau gratuit — persisté en localStorage
-  // (clé CART_GENDER_KEY) uniquement pour survivre à la navigation panier
-  // → checkout → paiement (Stripe/PayPal doivent facturer/livrer les
-  // mêmes 3 produits que ceux affichés dans le panier). Le défaut 'woman'
-  // préserve le comportement historique de promo_free_product_ids quand
-  // le client n'interagit jamais avec la barre.
+  // Conserve le choix du cadeau gratuit pendant le passage au checkout.
   const CART_GENDER_KEY = 'cart_gender_choice';
   function getCartGenderChoice() {
     return localStorage.getItem(CART_GENDER_KEY) || 'woman';
@@ -883,9 +833,7 @@ function showErrorPopup(message) {
 }
 
   // ====================== PRODUCT MEDIA ======================
-  // Détecte si une URL de média pointe vers une vidéo (extension) plutôt
-  // qu'une image — permet d'ajouter un lien vidéo dans le tableau `media`
-  // d'un produit exactement comme un lien image, sans champ séparé.
+  // Détecte les vidéos à partir de l’extension de leur URL.
   function isVideoMediaSrc(src) {
     return /\.(mp4|webm|mov|m4v)(\?|#|$)/i.test(String(src || ''));
   }
@@ -925,10 +873,7 @@ function showErrorPopup(message) {
     // principale en attendant ce remplissage réel.
     const mainSkel = mainSlider.querySelector('[data-skel-main-image]');
     if (mainSkel) mainSkel.remove();
-    // Mobile n'a pas besoin d'une image aussi large que desktop — l'écran
-    // physique le plus large (devicePixelRatio compris) ne dépasse jamais
-    // ~1300px de large réel, donc demander 1800px partout gonfle
-    // inutilement le poids téléchargé sur réseau lent.
+        // Charge une image plus petite sur mobile pour réduire le poids réseau.
     const mainImageSize = window.innerWidth <= 768 ? 900 : 1800;
     const settings = (window.__allProducts || []).find(item => item.type === 'settings') || {};
     const showNextImagePreview = String(settings.media_next_preview || 'yes').toLowerCase().trim() !== 'no';
@@ -939,10 +884,7 @@ function showErrorPopup(message) {
       const thumb = document.createElement('div');
       thumb.className = `thumbnail-item ${index === 0 ? 'active' : ''}`;
       if (isVideo) {
-        // Thumbnail vidéo : muette, boucle — aperçu silencieux. Ne charge
-        // (preload/autoplay) que si elle est déjà le média actif au premier
-        // rendu ; sinon reste en preload="none" tant qu'on ne clique pas
-        // dessus, pour ne pas télécharger des vidéos jamais consultées.
+        // Garde les miniatures vidéo muettes et ne charge que la vidéo active.
         const isActive = index === 0;
         thumb.innerHTML = `<video src="${src}" muted loop playsinline preload="${isActive ? 'metadata' : 'none'}" ${isActive ? 'autoplay' : ''}></video>${VIDEO_PLACEHOLDER_LOGO_HTML}`;
       } else {
@@ -962,10 +904,7 @@ function showErrorPopup(message) {
       if (isVideo) {
         mainDiv.dataset.originalSrc = src;
         mainDiv.dataset.isVideo = '1';
-        // Muette par défaut (comme la thumbnail) ; se met en lecture active
-        // (avec le reste des comportements de l'image active) via changeMainImage.
-        // preload="none" tant que ce n'est pas le média actif au premier
-        // rendu, pour ne pas télécharger des vidéos jamais consultées.
+        // Active la vidéo uniquement quand elle devient le média principal.
         const isActive = index === 0;
         // bbw-video-loading désactive will-change sur le <video> tant qu'il
         // charge : will-change crée son propre layer de composition GPU qui
@@ -992,28 +931,7 @@ function showErrorPopup(message) {
     initMediaAutoSlider(mainSlider, media.length);
   }
 
-  // ════════════════════════════════════════════════
-  //   AUTO SLIDER — fait défiler automatiquement les images du produit.
-  //   Règles (toutes vérifiées ensemble, une seule source d'état par
-  //   page produit — pas de re-création multiple de timers) :
-  //   1. Stoppe pendant le zoom (loupe desktop au survol du slider, OU
-  //      modal plein écran mobile) — reprend 10s après la fin du zoom.
-  //   2. Stoppe DÉFINITIVEMENT dès qu'une couleur est sélectionnée (le
-  //      bloc "boules" de couleur) — pas de reprise pour cette page.
-  //   3. Démarre 10s après l'arrivée sur la page produit ; ce délai ne
-  //      s'écoule pas pendant que l'onglet est en arrière-plan.
-  //   4. Reprend au bon moment selon le device (mobile: fermeture du
-  //      modal ; desktop: la souris quitte le slider / arrête de
-  //      "loupe" l'image).
-  //   5. Stoppe dès qu'un slide manuel a lieu (flèches, miniatures,
-  //      swipe mobile) et reprend 10s après le dernier slide manuel.
-  //
-  //   Un seul setTimeout/setInterval vit à la fois : chaque fonction qui
-  //   pourrait re-déclencher un démarrage passe par armStart(), qui clear
-  //   systématiquement tout timer existant avant d'en poser un nouveau —
-  //   pas de risque de deux intervalles indépendants comme rencontré une
-  //   précédente fois avec un double listener load/error sur la même image.
-  // ════════════════════════════════════════════════
+  // Gère le défilement automatique et ses pauses pendant les interactions.
   function initMediaAutoSlider(mainSlider, totalMedia) {
     if (!mainSlider || totalMedia <= 1) return;
     const settings = (window.__allProducts || []).find(p => p.type === 'settings') || {};
@@ -1062,11 +980,7 @@ function showErrorPopup(message) {
       }, AUTO_SLIDER_DELAY);
     }
 
-    // Règle 3 : démarrage 10s après l'arrivée sur la page produit — armé
-    // une seule fois ici, au moment où le slider est prêt (pas besoin
-    // d'attendre le chargement de l'image : le délai de 10s laisse de
-    // toute façon largement le temps à l'image déjà en cours d'affichage
-    // de finir de charger).
+    // Lance le slider dix secondes après son initialisation.
     armStart();
 
     // Règle 3 (suite) : le compteur de 10s ne doit pas avancer en
@@ -1086,10 +1000,7 @@ function showErrorPopup(message) {
       haltAll();
     };
 
-    // Règle 1/4 : zoom desktop (loupe au survol) et zoom mobile (modal
-    // plein écran) partagent le même verrou temporaire — l'un ou l'autre
-    // suffit à couper, et la fin de l'un ou l'autre programme la reprise
-    // dans 10s (sauf si l'autre zoom est encore actif, ou couleur verrouillée).
+    // Suspend le slider pendant le zoom et le reprend ensuite.
     function onZoomStart() {
       if (zoomActive) return;
       zoomActive = true;
@@ -1103,10 +1014,7 @@ function showErrorPopup(message) {
     window.__bbwMediaAutoSliderZoomStart = onZoomStart;
     window.__bbwMediaAutoSliderZoomEnd = onZoomEnd;
 
-    // Règle 5 : un slide manuel (flèches, miniatures, swipe) coupe tout et
-    // reprend 10s après le DERNIER slide manuel — armStart() réarme déjà
-    // un délai complet de 10s à chaque appel, donc il suffit de le
-    // rappeler à chaque slide manuel pour repousser la reprise à chaque fois.
+    // Reprend le slider dix secondes après le dernier changement manuel.
     window.__bbwMediaAutoSliderManualSlide = function () {
       if (colorLocked || zoomActive) return; // ces verrous restent prioritaires
       haltAll();
@@ -1183,12 +1091,7 @@ function showErrorPopup(message) {
     const activeImg = activeContainer.querySelector('img');
     if (activeImg && activeContainer.dataset.originalSrc) activeImg.src = activeContainer.dataset.originalSrc;
 
-    // Vidéos : joue seulement la vidéo active, met en pause les autres.
-    // .play() déclenche lui-même le chargement si preload="none" n'a
-    // encore rien téléchargé (comportement natif HTML5). Le son s'active
-    // automatiquement sur la vidéo active — changeMainImage n'est appelée
-    // que suite à une interaction utilisateur (clic/hover), donc le
-    // navigateur autorise ici l'audio sans le bloquer comme un autoplay.
+    // Joue la vidéo active et met les autres en pause.
     images.forEach((container) => {
       const vid = container.querySelector('video');
       if (!vid) return;
@@ -1680,11 +1583,7 @@ function showErrorPopup(message) {
             banner.style.display = 'none';
             return;
           }
-          // style.display='' seul ne suffit pas : la règle CSS statique
-          // body:has(.bbw-heart-banner) #sanaica-banner-paul {display:none}
-          // continue de s'appliquer (un style inline VIDE n'a aucune
-          // priorité sur une règle externe dont le sélecteur matche encore).
-          // Il faut une valeur explicite pour la contrer.
+          // Une valeur explicite remplace la règle CSS qui masque la bannière.
           banner.style.display = 'block';
         } else {
           banner.style.display = 'block';
@@ -1904,11 +1803,7 @@ function showErrorPopup(message) {
 
 
       // ══════════════════════════════════════════
-      //  STOCK — helper partagé entre les 2 blocs Featured Spotlight,
-      //  même logique CJ (cache localStorage) + Eprolo que initStockBar
-      //  (page produit) : sans ça, tout produit CJ affichait un bloc
-      //  .fs-stock vide en permanence puisque seul eprolo_id déclenchait
-      //  l'appel API.
+      //  STOCK — disponibilité CJ et Eprolo des Featured Spotlight.
       // ══════════════════════════════════════════
       function renderSpotlightStock(fsStock, prod) {
         if (!fsStock) return;
@@ -2068,16 +1963,12 @@ function showErrorPopup(message) {
       })();
 
       // ══════════════════════════════════════════
-      //  OUR STORY — retire le skeleton une fois les 2 photos chargées
-      //  (contenu 100% statique, seul le poids réseau des images justifie
-      //  un état de chargement ici).
+      //  OUR STORY — retire le skeleton après le chargement des photos.
       // ══════════════════════════════════════════
 
 
       // ══════════════════════════════════════════
-      //  FEATURED SPOTLIGHT 2 — produit fixe (product114) mais toutes
-      //  les données (prix, titre, desc, rating, images...) viennent de
-      //  products.data.json, jamais en dur dans le HTML.
+      //  FEATURED SPOTLIGHT 2 — données chargées depuis products.data.json.
       // ══════════════════════════════════════════
       (function initFeaturedSpotlight2() {
         const spotlightId = 'Pdg-Francenel-product114';
@@ -2718,11 +2609,7 @@ function showErrorPopup(message) {
           const item = document.createElement('div');
           item.className        = 'product-item product-card';
           item.dataset.productId = pid;
-          // dataset.id (en plus de productId, déjà utilisé ailleurs pour les
-          // mini-sliders média) : addToCart() lit dataset.id en priorité et
-          // bascule sur la branche "page produit" (sélecteurs de taille/
-          // couleur inexistants ici) dès que dataset.productId est présent —
-          // sans dataset.id, le clic panier planterait silencieusement.
+          // Fournit l’identifiant attendu par addToCart pour cette carte.
           item.dataset.id = pid;
 
           item.innerHTML = `
@@ -2802,11 +2689,7 @@ function showErrorPopup(message) {
         }
       }
 
-      // ── PDP collection grid ("More To Love") ──
-      //  SEARCH RESULTS PAGE — /search-results.html
-      //  Réutilise le même pattern de card que pdp-grid (ci-dessus) pour
-      //  bénéficier directement de addToCart()/toggleWishlist() sans
-      //  dupliquer/exposer ces fonctions sur window.
+      // ── PDP collection grid and search results cards ──
       // ══════════════════════════════════════════
       (function initSearchResultsBridge() {
         const grid = document.getElementById('srGrid');
@@ -2888,10 +2771,7 @@ function showErrorPopup(message) {
           return products.find(p => p.id === productId) || null;
         }
 
-        // ── Résout une query en liste de vrais objets produit (avec prix,
-        //    colors, sizes, variants...) triés par pertinence de recherche.
-        //    search-filters.js applique ensuite ses propres filtres/tri
-        //    par-dessus cette liste. ──
+        // Résout la recherche en produits triés par pertinence.
         function resolveSearchResults(query) {
           if (!query) return [];
           const results = (window.bbwSearch && typeof window.bbwSearch.searchAlways === 'function')
@@ -3227,11 +3107,7 @@ function showErrorPopup(message) {
                 if (e.target.closest('#pp-share-btn')) {
                   e.stopPropagation();
 
-                  // ── Priorité au panneau de partage natif du téléphone (comme Shopify) ──
-                  // Disponible sur la plupart des mobiles (iOS Safari, Android Chrome) : ouvre
-                  // le vrai tiroir système avec toutes les apps installées (WhatsApp, Messages,
-                  // Instagram, Mail, AirDrop, etc.) sans qu'on ait à les lister nous-mêmes.
-                  // Sur desktop (généralement non supporté), on retombe sur notre menu custom.
+                  // Privilégie le partage natif sur mobile et garde le menu maison en secours.
                   if (navigator.share) {
                     const data = getShareData();
                     if (data) {
@@ -3328,13 +3204,7 @@ function showErrorPopup(message) {
 
 
             // ════════════════════════════════════════════════
-            //   PRODUCT LIKE / DISLIKE WIDGET
-            //   Compteurs stockés dans la feuille bbw4life-customers-reviews
-            //   (netlify/functions/save-reviews.js, actions like-vote /
-            //   get-likes) — une ligne dédiée par produit (colonnes I/J/K),
-            //   distincte des lignes d'avis. Compte connecté → vote
-            //   mémorisé par email (token vérifié côté serveur), sinon
-            //   vote anonyme via un id généré une fois en localStorage.
+            //   PRODUCT LIKE / DISLIKE — compteurs et votes enregistrés.
             // ════════════════════════════════════════════════
             (function initProductLikeWidget() {
               'use strict';
@@ -3491,13 +3361,7 @@ function showErrorPopup(message) {
                 new Image().src = upgradeShopifyImageUrl(color.image, colorPreloadSize);
               }
             });
-            // Setting mobile : quand le scroll auto vers l'image est désactivé
-            // (swatch_scroll_mobile:"no"), on affiche à la place une petite
-            // card avatar (40x40) de la couleur au-dessus du nom, en hover —
-            // pilotée en CSS pur via cette classe sur <body>, jamais sur
-            // desktop (le scroll et cette card sont mutuellement exclusifs,
-            // tous deux réservés au mobile — cf. bloc SWATCH SCROLL MOBILE
-            // plus bas dans ce fichier, qui lit le même setting).
+            // Affiche l’aperçu couleur mobile si le défilement automatique est désactivé.
             const swatchSettings = (window.__allProducts || []).find(p => p.type === 'settings') || {};
             const swatchScrollEnabled = (swatchSettings.swatch_scroll_mobile || 'yes').toLowerCase() === 'yes';
             document.body.classList.toggle('bbw-swatch-avatar-on', !swatchScrollEnabled);
@@ -3531,11 +3395,7 @@ function showErrorPopup(message) {
                   window.__bbwLockMediaAutoSliderForColor();
                 }
               });
-              // Le tooltip (::after, "content: attr(data-color)") est centré
-              // sur le swatch par défaut — au survol, on mesure sa position
-              // réelle et on décale via --tooltip-shift pour qu'il ne
-              // déborde jamais de l'écran (surtout les 1ers swatches, près
-              // du bord gauche, sur mobile).
+              // Décale l’infobulle selon le swatch pour la garder dans l’écran.
               function repositionTooltip() {
                 const rect = swatch.getBoundingClientRect();
                 const tooltipHalfWidth = 70; // estimation large, sécurise même les noms longs
@@ -3557,11 +3417,7 @@ function showErrorPopup(message) {
           }
 
           const sizeSelect = document.getElementById('size-select');
-          // Filtre les entrées vides/espaces (ex: sizes: ["", "  "] ou un
-          // mélange avec de vraies tailles) — un tableau non-vide ne
-          // signifie pas forcément qu'il contient une taille utilisable,
-          // .length > 0 seul laissait passer ces cas et affichait un menu
-          // avec des options vides plutôt que de masquer le champ.
+          // Ignore les tailles vides pour ne pas afficher un select sans option utile.
           const validSizes = Array.isArray(prod.sizes)
             ? prod.sizes.filter(s => String(s || '').trim() !== '')
             : [];
@@ -3671,11 +3527,7 @@ function showErrorPopup(message) {
             translateY = Math.max(-maxTranslateY, Math.min(maxTranslateY, translateY));
           }
           if (!isTouchDevice && mainSlider) {
-            // Appended to <body> (position:fixed) on purpose: .product-media
-            // computes to position:sticky at this breakpoint, which opens its
-            // own stacking context and traps any descendant z-index below
-            // .product-content — escaping to <body> guarantees the pane
-            // always renders above the page, regardless of ancestor stacking.
+            // Place le panneau sous body pour éviter le contexte sticky du conteneur.
             const lens = document.createElement('div');
             lens.className = 'bbw-zoom-lens';
             const pane = document.createElement('div');
@@ -5859,15 +5711,6 @@ if (window.innerWidth <= 768) {
     return;
   }
 
-  // Transparence au scroll — même traitement que le header (verre
-  // dépoli), sur toutes les pages.
-  (function bcScrollTransparency() {
-    const THRESHOLD = 60;
-    const onScroll = () => nav.classList.toggle('bc-nav--scrolled', window.scrollY > THRESHOLD);
-    window.addEventListener('scroll', onScroll, { passive: true });
-    onScroll();
-  })();
-
   const separatorMap = {
     'separator_arrow':        '">"',
     'separator_slash':        '"/"',
@@ -5933,12 +5776,7 @@ if (window.innerWidth <= 768) {
 
     nav.style.display = 'block';
 
-    // Mesure la hauteur RÉELLE du breadcrumb (fixed) et l'injecte dans
-    // --bbw-bc-h : la valeur codée en dur en CSS était une estimation
-    // légèrement trop généreuse, ce qui créait un petit espace vide
-    // constant sous le breadcrumb sur toutes les pages. Mesurer la
-    // vraie valeur élimine cet écart, quel que soit le navigateur/la
-    // largeur d'écran.
+    // Mesure le breadcrumb fixe pour régler l’espace sous celui-ci.
     function syncBcHeight() {
       const h = nav.getBoundingClientRect().height;
       if (h > 0) document.documentElement.style.setProperty('--bbw-bc-h', h + 'px');
@@ -5946,12 +5784,7 @@ if (window.innerWidth <= 768) {
     syncBcHeight();
     window.addEventListener('resize', syncBcHeight, { passive: true });
 
-    // Traduction (Google Translate, geo-detect.js) : réécrit "Home"/le
-    // titre courant de façon asynchrone, bien après cette mesure initiale
-    // — une langue plus longue que l'anglais peut faire passer le
-    // breadcrumb sur une ligne de plus sans que rien ne resynchronise
-    // --bbw-bc-h ensuite, laissant un espace vide (ou un chevauchement)
-    // entre le breadcrumb et la section suivante.
+    // Recalcule la hauteur si la traduction change le nombre de lignes.
     if (window.MutationObserver) {
       const bcObserver = new MutationObserver(() => {
         requestAnimationFrame(syncBcHeight);
@@ -6538,10 +6371,7 @@ if (rcCheckoutBtn) {
     return a;
   }
 
-  // Vide le track avant de le remplir (retire au passage le skeleton
-  // éventuellement posé par src/components/skeleton.js) — sans ça, le
-  // vrai contenu s'ajoutait après les placeholders au lieu de les
-  // remplacer.
+  // Retire le skeleton avant d’insérer le contenu du track.
   track.innerHTML = '';
 
   if (animType === 'marquee') {
@@ -6700,10 +6530,7 @@ if (rcCheckoutBtn) {
 })();
 
 
-// ── SEARCH RESULTS — petites cards de collections (une seule ligne,
-// scroll horizontal), sous le story row de search-results.html.
-// Réutilise settings.jrgq_collections.collections telles quelles —
-// même source que la mosaïque de collections de la home.
+// SEARCH RESULTS — rangée horizontale de collections depuis les settings.
 (function initSearchCollectionsRow() {
   const track = document.getElementById('srCollectionsTrack');
   if (!track) return;
@@ -6742,20 +6569,12 @@ if (rcCheckoutBtn) {
         // ── Éléments DOM ──
         const bar         = document.getElementById('sticky-atc');
 
-        // ── Barre "teaser" repliable (mobile uniquement, pas sur les pages
-        //    BBW Features 69-75/98-110) — le panneau complet reste replié
-        //    par défaut derrière une fine barre "Make My Purchase Now" que
-        //    le client ouvre lui-même. N'ajoute/ne change rien à l'intérieur
-        //    du panneau .sticky-atc — juste ces 2 éléments autour de lui. ──
+        // Barre teaser mobile qui ouvre le panneau sticky-atc.
         let satcCollapsed    = true;
         let satcTeaser       = null;
         let satcCollapseBtn  = null;
         if (bar) {
-          // pid (ex: "Pdg-Francenel-product69") vient de l'attribut HTML
-          // statique data-product-id, jamais réécrit — contrairement à
-          // window.location.pathname que pretty-url.js remplace très tôt
-          // (history.replaceState) par l'URL jolie /curvafit/nom-du-guide,
-          // ce qui rendait la détection par URL toujours fausse en production.
+          // Utilise data-product-id, car pretty-url.js réécrit le chemin.
           const teaserPageMatch = (pid || '').match(/product(\d+)$/);
           const teaserPageNum   = teaserPageMatch ? parseInt(teaserPageMatch[1], 10) : null;
           const teaserIsBbwFeatures = teaserPageNum !== null &&
@@ -6862,14 +6681,7 @@ if (rcCheckoutBtn) {
                 e.preventDefault();
                 toggleWishlist(e);
             });
-            // updateWishlistIcons() n'est pas encore appelable ici : `wishlist`
-            // (let, ligne ~8116, plus loin dans ce même fichier) est encore en
-            // zone morte temporelle à ce stade de l'exécution — l'appeler
-            // provoquerait une ReferenceError qui interromprait tout le reste
-            // de initStickyATC() (donc aussi le listener scroll un peu plus
-            // bas). L'état visuel initial (vide/rempli) est de toute façon
-            // appliqué par l'appel global updateWishlistIcons() plus tard
-            // dans le fichier, une fois le DOM entièrement construit.
+            // L’initialisation globale mettra à jour ces icônes après le chargement.
         }
 
         // ── Like / Dislike : même système que #product-like-widget (page
@@ -7185,13 +6997,7 @@ if (rcCheckoutBtn) {
 
         const isMobileStickyAtc = window.innerWidth <= 768;
           const stickyAtcSettings = ((window.__allProducts || []).find(p => p.type === 'settings') || {});
-          // Pages BBW Features (produits 69-75, 98-110) : contenu plus court
-          // que les autres fiches produit, le footer arrive donc plus vite
-          // en scroll — un threshold mobile dédié, plus petit, évite que la
-          // barre sticky apparaisse trop tôt sur ces pages spécifiquement.
-          // pid (attribut statique data-product-id) plutôt que l'URL —
-          // pretty-url.js réécrit window.location.pathname avant ce code,
-          // ce qui rendait cette détection toujours fausse en production.
+          // Adapte le seuil sticky aux pages courtes identifiées par data-product-id.
           const pageProductMatch = (pid || '').match(/product(\d+)$/);
           const pageProductNum = pageProductMatch ? parseInt(pageProductMatch[1], 10) : null;
           const isBbwFeaturesPage = pageProductNum !== null &&
@@ -7919,22 +7725,13 @@ if (carousel) {
   const cartDrawer = document.querySelector('.cart-drawer');
   const wishlistModal = document.querySelector('.wishlist-modal');
   const overlay = document.querySelector('.overlay');
-  function getOverlay() { return document.querySelector('.overlay'); }
   const cartItemsContainer = document.querySelector('.cart-items');
   const wishlistItemsContainer = document.querySelector('.wishlist-items');
   const cartBadge = document.querySelector('.cart-badge');
   const wishlistBadge = document.querySelector('.wishlist-badge');
   const cartIcon = document.querySelector('.cart-icon');
 
-  // Recharge `wishlist` (variable de cette closure) depuis localStorage et
-  // rafraîchit tout l'affichage — nécessaire pour tout code EXTÉRIEUR à
-  // cette closure (ex: le wishlist share receiver, IIFE top-level plus bas
-  // dans ce fichier) qui écrit dans localStorage sans jamais pouvoir
-  // toucher directement cette variable `wishlist` locale. Sans ce pont,
-  // le badge peut sembler à jour (mis à jour via window.updateBadges,
-  // qui lit pourtant la même variable obsolète) alors que la popup
-  // wishlist (renderWishlist) reste vide, et un ajout ultérieur écrase
-  // silencieusement ce que le lien partagé avait ajouté.
+  // Recharge la wishlist après une modification externe à cette closure.
   window.__bbwReloadWishlist = function () {
     try { wishlist = JSON.parse(localStorage.getItem('wishlist')) || []; } catch (e) { wishlist = []; }
     window.wishlist = wishlist;
@@ -7964,22 +7761,14 @@ if (carousel) {
 }
 function saveWishlist() {
   localStorage.setItem('wishlist', JSON.stringify(wishlist));
-  // Miroir global, même pattern que window.cart (saveCart ci-dessus) —
-  // requis par les IIFE top-level hors de cette closure (ex: le
-  // wishlist share receiver plus bas dans ce fichier), qui n'ont sinon
-  // aucun accès à cette variable `wishlist` locale.
+  // Expose la wishlist locale aux autres closures.
   window.wishlist = wishlist;
 }
 window.saveWishlist        = saveWishlist;
 window.updateBadges        = updateBadges;
 
 
-// knownSavedCart (optionnel) : quand l'appelant a déjà la valeur brute de
-// savedCart (ex: verify-login.js la renvoie désormais directement dans sa
-// réponse, cf. login juste après), on l'utilise telle quelle et on évite
-// un 2e appel réseau vers save-account.js qui relirait la même feuille
-// Sheets pour rien. Si absent/undefined, comportement strictement
-// identique à avant : fetch get-stats comme d'habitude.
+// Réutilise le panier fourni ou le charge depuis le serveur.
 window.__bbwRestoreSavedCart = async function (userEmail, token, knownSavedCart) {
     if (!userEmail) return;
     try {
@@ -8038,10 +7827,7 @@ window.__bbwRestoreSavedCart = async function (userEmail, token, knownSavedCart)
         if (typeof window.updateCartQuantityInSheet === 'function') window.updateCartQuantityInSheet();
       }
 
-      // Petit délai pour s'assurer que les fonctions sont disponibles —
-      // réduit de 800ms à 150ms (updateBadges est en pratique déjà chargée
-      // à ce stade dans l'immense majorité des cas, ce délai n'était qu'une
-      // marge de sécurité excessive).
+      // Attend brièvement que les fonctions requises soient disponibles.
       if (typeof window.updateBadges === 'function') {
         applyCartToUI();
       } else {
@@ -8323,10 +8109,7 @@ document.dispatchEvent(new Event('wishlist:change'));
     const subtotal = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
     el.textContent = `Subtotal: $${subtotal.toFixed(2)}`;
 
-    // Bandeau purement informatif (tax + reduction appliquees au checkout,
-    // jamais soustraites/ajoutees ici pour eviter d'afficher un total
-    // different de celui reellement facture — cf. cart-page.js pour le
-    // meme principe sur cart.html).
+    // Indique les frais et réductions du checkout sans modifier le total.
     updateDrawerCheckoutNote(subtotal);
   }
 
@@ -8801,10 +8584,7 @@ document.dispatchEvent(new Event('wishlist:change'));
         const gender = opt.dataset.gender;
         setCartGenderChoice(gender);
         _syncGenderOptionActive(wrap);
-        // renderCart() appelle déjà applyPromoFreeItems() en interne puis
-        // redessine réellement le DOM du panier — appeler seulement
-        // applyPromoFreeItems() ne met à jour que le tableau `cart`/
-        // localStorage sans jamais rafraîchir l'affichage.
+        // Utilise renderCart pour actualiser le panier et son affichage.
         renderCart();
       });
     });
@@ -9060,15 +8840,7 @@ document.dispatchEvent(new Event('wishlist:change'));
 }
 
 // ── Buy with PayPal (page produit) ──────────────────────────────
-// 1) Panier vide avant le clic + couleur/taille valides (déjà vérifiées par
-//    addToCart, qui bloque avec un popup sinon) : ouvre le popup de
-//    livraison (paypal-shipping-modal.js — même formulaire que checkout.js,
-//    adresse fournie par le CLIENT, pas par PayPal, pour arriver complète
-//    chez Eprolo/CJ) puis crée la commande PayPal une fois validé.
-// 2) Panier déjà rempli avant le clic (d'autres produits présents) : on
-//    ajoute ce produit et on redirige vers le checkout classique, comme le
-//    bouton Shop Now — un paiement PayPal direct ne concernerait alors
-//    qu'un seul article et laisserait le reste du panier de côté.
+// Paiement direct si le panier est vide ; sinon, ajoute le produit au panier.
   function openDirectEbookPurchase(product, selectedColor, selectedSize, quantity) {
     if (!product || !isCurvafitDigitalEbookProduct(product)) return false;
     if (product.colors && product.colors.length && !selectedColor) {
@@ -9304,11 +9076,7 @@ const BBW_WISHLIST_SLUG_MAP = {
   'Pdg-Francenel-product14': 'pocket-leggings-for-every-move',
   'Pdg-Francenel-product15': 'back-on-track-14-day-restart-guide'
 };
-// Exposé sur window : un `const` de niveau script n'est visible que dans
-// CE fichier — un autre <script> classique séparé (ex: collections.js,
-// qui réutilise cette même table pour generer des liens cart_share
-// lisibles) ne peut pas résoudre l'identifiant `BBW_WISHLIST_SLUG_MAP`
-// sans ce miroir explicite sur window.
+// Exposé pour que les autres scripts puissent réutiliser cette table.
 window.BBW_WISHLIST_SLUG_MAP = BBW_WISHLIST_SLUG_MAP;
 
 // Native cart sharing from the drawer, using the same URL and payload as cart.html.
@@ -9378,11 +9146,7 @@ window.BBW_WISHLIST_SLUG_MAP = BBW_WISHLIST_SLUG_MAP;
 // ================================================================
 (function initWishlistShare() {
 
-    // N'affiche le bouton "partage natif" que si l'appareil le supporte
-    // réellement (mobiles surtout) — resté masqué (display:none, style-store.css)
-    // sur desktop pour ne pas afficher un bouton inutile à côté des autres.
-    // widgets-loader.js injecte ce modal en synchrone avant l'exécution de
-    // script.js, l'élément existe donc déjà ici.
+    // Affiche le partage natif uniquement sur les appareils compatibles.
     const wishlistShareNativeBtn = document.getElementById('wishlist-share-native');
     if (wishlistShareNativeBtn && navigator.share) {
         wishlistShareNativeBtn.style.display = 'flex';
@@ -9519,17 +9283,7 @@ window.BBW_WISHLIST_SLUG_MAP = BBW_WISHLIST_SLUG_MAP;
     ids = ids.map(s => reverseMap[s] || s);
 
     function addSharedToWishlist() {
-        // wishlist/saveWishlist/updateBadges/updateWishlistIcons/renderWishlist
-        // vivent dans la closure DOMContentLoaded plus haut dans ce fichier —
-        // inaccessibles ici directement (cette IIFE est top-level, hors de
-        // cette closure). On écrit donc directement dans localStorage
-        // (source de vérité partagée par les deux mondes), PUIS on demande à
-        // la closure de relire localStorage et de tout re-render via le pont
-        // window.__bbwReloadWishlist — sans ça, le badge peut sembler à jour
-        // (mis à jour "à la main" sur une copie) mais la popup wishlist
-        // (renderWishlist, qui lit la variable `wishlist` de la closure,
-        // jamais synchronisée) reste vide, et un ajout ultérieur dans cette
-        // même session écrase silencieusement ce que le lien avait ajouté.
+        // Met a jour localStorage puis demande a la wishlist de rafraichir son affichage.
         let wl = [];
         try { wl = JSON.parse(localStorage.getItem('wishlist')) || []; } catch (e) {}
         ids.forEach(id => {
@@ -10541,19 +10295,13 @@ document.addEventListener('DOMContentLoaded', () => {
           localStorage.setItem('userAddress', addressStr || 'No default address set');
 
           await new Promise((resolve) => {
-            // __bbwRestoreSavedCart est assignée à window dès que script.js a
-            // fini de s'exécuter (donc déjà là dans l'immense majorité des cas)
-            // — intervalle court et plafond réduit, ce plafond ne sert que de
-            // filet de sécurité si ce script tarde exceptionnellement à charger.
+            // Attend brièvement que la fonction de restauration du panier soit disponible.
             let tries = 0;
             const waitForRestore = setInterval(() => {
               tries++;
               if (typeof window.__bbwRestoreSavedCart === 'function') {
                 clearInterval(waitForRestore);
-                // data.stats.savedCart vient directement de verify-login (même
-                // lecture Sheets que la vérification du mot de passe, pas de
-                // 2e requête) — si absent (ancienne réponse serveur, ou tout
-                // autre cas), __bbwRestoreSavedCart refait son fetch comme avant.
+                // Réutilise le panier renvoyé par verify-login s’il est disponible.
                 const knownSavedCart = data.stats && data.stats.savedCart;
                 window.__bbwRestoreSavedCart(email, data.token, knownSavedCart).then(resolve).catch(resolve);
               } else if (tries > 30) {
@@ -11021,10 +10769,7 @@ function loadProfilePhoto() {
         body:    JSON.stringify({ action: 'get-stats', email: email, token: token })
       });
       var data = await res.json();
-      // Le CSS masque le placeholder "dd/mm/yyyy" via un sélecteur
-      // [value]:not([value=""]) — celui-ci lit l'ATTRIBUT HTML, jamais la
-      // propriété .value modifiée par script, donc il faut aussi poser
-      // l'attribut explicitement pour que le placeholder disparaisse.
+      // Met aussi à jour l’attribut HTML pour masquer le placeholder de date.
       if (data.birthday) {
         bdayInput.value = data.birthday;
         bdayInput.setAttribute('value', data.birthday);
@@ -11083,46 +10828,6 @@ function loadProfilePhoto() {
 
 (function () {
   'use strict';
-  function parseBirthday(raw) {
-    if (!raw || typeof raw !== 'string') return null;
-    raw = raw.trim();
-
-    // Format ISO yyyy-mm-dd
-    var isoMatch = raw.match(/^(\d{4})-(\d{2})-(\d{2})$/);
-    if (isoMatch) {
-      return { month: parseInt(isoMatch[2], 10), day: parseInt(isoMatch[3], 10) };
-    }
-
-    // Format dd/mm/yy ou dd/mm/yyyy
-    var parts = raw.split('/');
-    if (parts.length >= 2) {
-      var d = parseInt(parts[0], 10);
-      var m = parseInt(parts[1], 10);
-      if (!isNaN(d) && !isNaN(m) && m >= 1 && m <= 12 && d >= 1 && d <= 31) {
-        return { day: d, month: m };
-      }
-    }
-
-    // Format mm/dd/yyyy (US)
-    var usMatch = raw.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})$/);
-    if (usMatch) {
-      var m2 = parseInt(usMatch[1], 10);
-      var d2 = parseInt(usMatch[2], 10);
-      if (m2 <= 12 && d2 <= 31) {
-        return { day: d2, month: m2 };
-      }
-    }
-
-    return null;
-  }
-
-  /** Vérifie si une date { day, month } correspond à aujourd'hui */
-  function isTodayBirthday(bdayObj) {
-    if (!bdayObj) return false;
-    var now = new Date();
-    return bdayObj.day === now.getDate() && bdayObj.month === (now.getMonth() + 1);
-  }
-
   /** Génère initiales depuis prénom / nom */
   function getInitials(firstName, lastName) {
     var f = (firstName || '').trim().charAt(0).toUpperCase();
@@ -13209,11 +12914,7 @@ function capDisplayStock(realStock) {
 
 
 
-// CJ Dropshipping impose un rate-limit bien plus strict qu'Eprolo — on met
-// donc le résultat en cache localStorage avec un TTL généreux (10 min) pour
-// ne jamais retaper l'API à chaque visite/rechargement de la même page
-// produit. Eprolo n'a pas ce problème et reste sans cache, comportement
-// original intact.
+// Met en cache les réponses CJ dix minutes pour limiter les appels à l’API.
 const CJ_STOCK_CACHE_TTL_MS = 10 * 60 * 1000;
 function getCachedCJStock(cjProductId) {
     try {
@@ -13471,11 +13172,7 @@ document.addEventListener('DOMContentLoaded', function () {
         updateWindowPos(left, bottom);
       }
 
-      // Exposé pour le widgets dock (widgets-loader.js) : quand le dock
-      // s'ouvre, #cf-chat-toggle change de place à l'écran (il sort du
-      // dock collé à droite) mais #cf-chat-widget (la fenêtre de chat)
-      // garde sa position CSS par défaut, indépendante — sans ceci, le
-      // chat s'ouvrirait visuellement déconnecté du bouton qui l'a ouvert.
+      // Aligne la fenêtre de chat avec le bouton lorsqu’il sort du dock.
       window.__cfSyncToTogglePosition = function () {
         const rect = toggle.getBoundingClientRect();
         applyPosition(rect.left, window.innerHeight - rect.bottom);
@@ -13490,11 +13187,7 @@ document.addEventListener('DOMContentLoaded', function () {
         origLeft   = rect.left;
         origBottom = window.innerHeight - rect.bottom;
         widget.classList.add('cf-dragging');
-        // Ne fige PAS la position ici : un simple tap (ouvrir/fermer le
-        // chat, jamais déplacé) ne doit jamais convertir la position CSS
-        // par défaut (ex: right:4px en mobile) en left:Xpx inline — ça
-        // cassait l'alignement à droite dès le premier tap. La position
-        // n'est appliquée que si un vrai mouvement est détecté, dans moveDrag().
+        // N’applique une position fixe qu’après un vrai déplacement.
       }
 
       function moveDrag(clientX, clientY) {
@@ -13553,13 +13246,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     /* ── Open / Close ── */
     function openChat() {
-      // Le bouton peut avoir changé de place sans passer par le drag
-      // (ex: sorti du widgets dock — cf. widgets-loader.js) : on
-      // resynchronise la position de la fenêtre juste avant de l'ouvrir,
-      // plutôt qu'en permanence (sinon la fenêtre, même invisible côté
-      // opacity, se retrouve positionnée dans la zone du dock fermé).
-      // applyPosition() vit dans la closure initDrag ci-dessus, inaccessible
-      // ici directement — on repasse donc par le miroir global déjà exposé.
+      // Repositionne la fenêtre juste avant l’ouverture du chat.
       if (typeof window.__cfSyncToTogglePosition === 'function') {
         window.__cfSyncToTogglePosition();
       }
@@ -13983,10 +13670,7 @@ document.addEventListener('DOMContentLoaded', function () {
       liveChatInactivityTimer = setTimeout(onLiveChatInactivityTimeout, LIVE_CHAT_INACTIVITY_MS);
     }
 
-    // Simple avertissement affiché après 2 minutes sans message du client —
-    // ne ferme PAS la session : le polling continue, l'agent peut toujours
-    // répondre, seule une commande CLOSE explicite dans Telegram termine
-    // réellement le live chat (cf. telegram-webhook.js).
+    // Avertit après deux minutes sans fermer le chat.
     function onLiveChatInactivityTimeout() {
       if (!liveChatId) return;
       addMessage("Just checking in — are you still there? Your live chat is still open, so feel free to keep typing whenever you're ready! 😊", 'ai', [], null, []);
@@ -14166,10 +13850,7 @@ document.addEventListener('DOMContentLoaded', function () {
       input.style.height = 'auto';
       clearPendingImage();
 
-      // ── LIVE CHAT actif : le message part vers l'agent humain (Telegram),
-      // pas vers l'IA. Comportement transparent pour le client — même champ,
-      // même bulle, juste une notification Telegram côté agent au lieu d'une
-      // réponse IA. ──
+      // Envoie les messages au conseiller quand le live chat est actif.
       if (liveChatId) {
         markLiveChatClientActivity();
         sendBtn.disabled = true;
@@ -14224,10 +13905,7 @@ document.addEventListener('DOMContentLoaded', function () {
         const contactInfo = data.contactInfo || null;
         const pageButtons = data.pageButtons || [];
 
-        // Dès la 1ère demande de contact humain, on propose déjà le live
-        // chat (avant : fallait redemander 2 fois) — ce petit formulaire
-        // capte des emails plus vite pour le marketing, autant le montrer
-        // tout de suite plutôt que de faire attendre le client.
+        // Propose le formulaire de contact dès la première demande.
         let escalate = false;
         if (showContact) {
           escalate = sessionStorage.getItem('cf_escalated') !== 'true';
@@ -14236,13 +13914,7 @@ document.addEventListener('DOMContentLoaded', function () {
         addMessage(aiReply, 'ai', products, showContact ? contactInfo : null, pageButtons, data.founderPhoto || null);
         if (escalate) addEscalationForm();
 
-        // Les product cards sont rendues côté frontend (image/prix/couleurs) et
-        // ne font jamais partie du texte aiReply — sans cette ligne, l'historique
-        // envoyé au modèle au tour suivant ne contient QUE la phrase d'intro
-        // ("Voici 3 super options !"), donc Claude ne sait plus quels produits il
-        // a réellement montrés dès que le client dit "montre-moi ceux-là" /
-        // "les 3 que tu m'as proposés" — d'où des réponses hors-sujet (bug
-        // observé : redirige vers les boutons contact au lieu des produits).
+        // Ajoute les produits affichés à l’historique transmis au modèle.
         let historyContent = aiReply;
         if (products.length) {
           const shownList = products.map(p => `${p.title} ($${p.price})`).join(', ');
@@ -14384,307 +14056,6 @@ document.addEventListener('DOMContentLoaded', function () {
 
 
 /* ══════════════════════════════════════════════════════
-   BBW4LIFE — COOKIE CONSENT POPUP
-   Inject this entire block into script.js
-══════════════════════════════════════════════════════ */
-(function () {
-  'use strict';
-
-  const COOKIE_KEY = 'cf_cookie_consent';
-  const COOKIE_DAYS = 365;
-
-  /* ── Save consent to localStorage ── */
-  function saveConsent(preferences) {
-    const payload = {
-      date: new Date().toISOString(),
-      analytics: preferences.analytics,
-      marketing: preferences.marketing,
-      necessary: true
-    };
-    localStorage.setItem(COOKIE_KEY, JSON.stringify(payload));
-  }
-
-  /* ── Check if consent already given ── */
-  function hasConsent() {
-    try {
-      const saved = localStorage.getItem(COOKIE_KEY);
-      return saved !== null;
-    } catch (e) { return false; }
-  }
-
-  /* ── Build the popup HTML ── */
-  function buildPopup() {
-    const el = document.createElement('div');
-    el.id = 'cf-cookie-popup';
-    el.setAttribute('role', 'dialog');
-    el.setAttribute('aria-modal', 'true');
-    el.setAttribute('aria-label', 'Curvafit cookie preferences');
-    el.innerHTML = `
-      <div id="cf-cookie-bar">
-
-        <div class="cfck-bar-icon">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10"/>
-            <circle cx="15.5" cy="8.5" r="1.5" fill="currentColor" stroke="none"/>
-            <circle cx="8.5" cy="11.5" r="1.5" fill="currentColor" stroke="none"/>
-            <circle cx="11.5" cy="15.5" r="1.5" fill="currentColor" stroke="none"/>
-            <path d="M17 2a5 5 0 0 0 5 5"/>
-          </svg>
-        </div>
-
-        <p class="cfck-bar-text">
-          Curvafit uses essential cookies to keep the site working. With your permission, optional cookies help us improve your experience and tailor content. Read our
-          <a href="/policies/privacy.html" class="cfck-link">Curvafit Privacy Policy</a>.
-        </p>
-
-        <div class="cfck-bar-actions">
-          <button class="cfck-btn cfck-btn--ghost" id="cfck-reject">Reject optional</button>
-          <button class="cfck-btn cfck-btn--outline" id="cfck-customize">Cookie settings</button>
-          <button class="cfck-btn cfck-btn--primary" id="cfck-accept">Accept all</button>
-        </div>
-
-        <button class="cfck-close-x" id="cfck-close-x" aria-label="Close cookie preferences">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
-            <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
-          </svg>
-        </button>
-
-        <div class="cfck-confirm" id="cfck-confirm" aria-live="polite">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-            <polyline points="20 6 9 17 4 12"/>
-          </svg>
-          <span id="cfck-confirm-text">Your Curvafit preferences have been saved.</span>
-        </div>
-      </div>
-
-      <div id="cf-cookie-overlay"></div>
-      <div id="cf-cookie-modal">
-
-        <div class="cfck-header">
-          <div class="cfck-header-left">
-            <div class="cfck-icon-wrap">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10"/>
-                <circle cx="15.5" cy="8.5" r="1.5" fill="currentColor" stroke="none"/>
-                <circle cx="8.5" cy="11.5" r="1.5" fill="currentColor" stroke="none"/>
-                <circle cx="11.5" cy="15.5" r="1.5" fill="currentColor" stroke="none"/>
-                <path d="M17 2a5 5 0 0 0 5 5"/>
-              </svg>
-            </div>
-            <div>
-              <h2 class="cfck-title">Curvafit Cookie Preferences</h2>
-              <p class="cfck-subtitle">Choose which optional cookies Curvafit may use</p>
-            </div>
-          </div>
-          <button class="cfck-modal-close-x" id="cfck-modal-close-x" aria-label="Close cookie preferences">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
-              <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
-            </svg>
-          </button>
-        </div>
-
-        <div class="cfck-body">
-          <div class="cfck-panels" id="cfck-panels">
-
-            <div class="cfck-panel cfck-panel--required">
-              <div class="cfck-panel-left">
-                <div class="cfck-panel-icon cfck-panel-icon--shield">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
-                  </svg>
-                </div>
-                <div>
-                  <span class="cfck-panel-name">Essential</span>
-                  <span class="cfck-panel-desc">These keep core Curvafit features working, including your cart and checkout.</span>
-                </div>
-              </div>
-              <span class="cfck-always-badge">Always on</span>
-            </div>
-
-            <div class="cfck-panel">
-              <div class="cfck-panel-left">
-                <div class="cfck-panel-icon cfck-panel-icon--chart">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/>
-                    <line x1="6" y1="20" x2="6" y2="14"/>
-                  </svg>
-                </div>
-                <div>
-                  <span class="cfck-panel-name">Site analytics</span>
-                  <span class="cfck-panel-desc">Help us understand site visits so we can improve the Curvafit experience.</span>
-                </div>
-              </div>
-              <label class="cfck-toggle" aria-label="Allow Curvafit site analytics cookies">
-                <input type="checkbox" id="cfck-analytics" checked>
-                <span class="cfck-toggle-track"><span class="cfck-toggle-thumb"></span></span>
-              </label>
-            </div>
-
-            <div class="cfck-panel">
-              <div class="cfck-panel-left">
-                <div class="cfck-panel-icon cfck-panel-icon--target">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>
-                  </svg>
-                </div>
-                <div>
-                  <span class="cfck-panel-name">Personalized content</span>
-                  <span class="cfck-panel-desc">Allow Curvafit to tailor content and offers to your interests.</span>
-                </div>
-              </div>
-              <label class="cfck-toggle" aria-label="Allow Curvafit personalized content cookies">
-                <input type="checkbox" id="cfck-marketing">
-                <span class="cfck-toggle-track"><span class="cfck-toggle-thumb"></span></span>
-              </label>
-            </div>
-
-          </div>
-        </div>
-
-        <div class="cfck-footer">
-          <button class="cfck-btn cfck-btn--ghost" id="cfck-reject-modal">Reject optional</button>
-          <button class="cfck-btn cfck-btn--outline" id="cfck-save">Save preferences</button>
-          <button class="cfck-btn cfck-btn--primary" id="cfck-accept-modal">Accept all</button>
-        </div>
-
-      </div>
-    `;
-    return el;
-  }
-
-  /* ── Show confirmation then close ── */
-  function showConfirmAndClose(msg) {
-    const confirm = document.getElementById('cfck-confirm');
-    const confirmText = document.getElementById('cfck-confirm-text');
-    if (confirm && confirmText) {
-      confirmText.textContent = msg;
-      confirm.classList.add('cfck-confirm--visible');
-    }
-    // Le message s'affiche mais ne retarde plus la fermeture — le popup
-    // ferme tout de suite (comme un vrai SaaS), le message disparaît avec
-    // lui plutôt que de garder le popup ouvert pour l'attendre.
-    closePopup();
-  }
-
-  /* ── Close popup ── */
-  function closePopup() {
-    const popup = document.getElementById('cf-cookie-popup');
-    if (popup) {
-      popup.classList.add('cfck-hiding');
-      // Aligné sur la vraie durée de la transition CSS (opacity 0.18s,
-      // style-store.css #cf-cookie-popup).
-      setTimeout(() => {
-        if (popup.parentNode) popup.parentNode.removeChild(popup);
-      }, 200);
-    }
-  }
-
-  /* ── Open the detailed preferences modal ── */
-  function openModal() {
-    const popup = document.getElementById('cf-cookie-popup');
-    if (popup) popup.classList.add('cfck-modal-open');
-  }
-
-  /* ── Close the detailed preferences modal (back to the bar) ── */
-  function closeModal() {
-    const popup = document.getElementById('cf-cookie-popup');
-    if (popup) popup.classList.remove('cfck-modal-open');
-  }
-
-  /* ── Init ── */
-  function init() {
-    if (hasConsent()) return;
-
-    const popup = buildPopup();
-    document.body.appendChild(popup);
-
-    /* Animate in */
-    requestAnimationFrame(() => {
-      requestAnimationFrame(() => {
-        popup.classList.add('cfck-visible');
-      });
-    });
-
-    /* Bar: close X → reject and dismiss */
-    document.getElementById('cfck-close-x').addEventListener('click', () => {
-      saveConsent({ analytics: false, marketing: false });
-      showConfirmAndClose('Your Curvafit preferences have been saved.');
-    });
-
-    /* Bar: reject all */
-    document.getElementById('cfck-reject').addEventListener('click', () => {
-      saveConsent({ analytics: false, marketing: false });
-      showConfirmAndClose('Optional cookies were rejected. Essential cookies remain active.');
-    });
-
-    /* Bar: customize → open detailed modal */
-    document.getElementById('cfck-customize').addEventListener('click', openModal);
-
-    /* Bar: accept all */
-    document.getElementById('cfck-accept').addEventListener('click', () => {
-      saveConsent({ analytics: true, marketing: true });
-      if (typeof bbwSubscribeGeneral === 'function') bbwSubscribeGeneral();
-      showConfirmAndClose('Your cookie preferences are saved. Thanks for supporting Curvafit!');
-    });
-
-    /* Modal: close X → back to bar (no consent saved yet) */
-    document.getElementById('cfck-modal-close-x').addEventListener('click', closeModal);
-
-    /* Modal overlay click → back to bar */
-    document.getElementById('cf-cookie-overlay').addEventListener('click', closeModal);
-
-    /* Modal: reject all */
-    document.getElementById('cfck-reject-modal').addEventListener('click', () => {
-      const analyticsEl = document.getElementById('cfck-analytics');
-      const marketingEl = document.getElementById('cfck-marketing');
-      if (analyticsEl) analyticsEl.checked = false;
-      if (marketingEl) marketingEl.checked = false;
-      saveConsent({ analytics: false, marketing: false });
-      showConfirmAndClose('Optional cookies were rejected. Essential cookies remain active.');
-    });
-
-    /* Modal: save preferences */
-    document.getElementById('cfck-save').addEventListener('click', () => {
-      const analytics = document.getElementById('cfck-analytics')?.checked ?? true;
-      const marketing = document.getElementById('cfck-marketing')?.checked ?? false;
-      saveConsent({ analytics, marketing });
-      if (marketing && typeof bbwSubscribeGeneral === 'function') bbwSubscribeGeneral();
-      showConfirmAndClose('Your Curvafit preferences have been saved.');
-    });
-
-    /* Modal: accept all */
-    document.getElementById('cfck-accept-modal').addEventListener('click', () => {
-      const analyticsEl = document.getElementById('cfck-analytics');
-      const marketingEl = document.getElementById('cfck-marketing');
-      if (analyticsEl) analyticsEl.checked = true;
-      if (marketingEl) marketingEl.checked = true;
-      saveConsent({ analytics: true, marketing: true });
-      if (typeof bbwSubscribeGeneral === 'function') bbwSubscribeGeneral();
-      showConfirmAndClose('Your cookie preferences are saved. Thanks for supporting Curvafit!');
-    });
-
-    /* Escape key: close modal if open, else reject and dismiss */
-    document.addEventListener('keydown', function onEsc(e) {
-      if (e.key !== 'Escape') return;
-      const popupEl = document.getElementById('cf-cookie-popup');
-      if (popupEl && popupEl.classList.contains('cfck-modal-open')) {
-        closeModal();
-      } else {
-        saveConsent({ analytics: false, marketing: false });
-        closePopup();
-        document.removeEventListener('keydown', onEsc);
-      }
-    });
-  }
-
-  /* ── Run after DOM ready ── */
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', init);
-  } else {
-    setTimeout(init, 600);
-  }
-
-})();
 
 
 /* ══════════════════════════════════════════════════════
@@ -15247,10 +14618,7 @@ document.addEventListener('DOMContentLoaded', function () {
           placeholderEl.parentNode.removeChild(placeholderEl);
         }
 
-        // Le placeholder image reste visible tant que LES 3 vraies images
-        // de la rotation n'ont pas fini de charger — sinon, dès que le
-        // carrousel avance sur un slide pas encore chargé (loading="lazy"
-        // le retardait), on retombe sur un flash noir.
+        // Garde le placeholder jusqu’au chargement des trois images du carrousel.
         var imagesPlaceholderEl = document.getElementById('bbwHeroImagesPlaceholder');
         var heroImgEls = [];
         var loadedCount = 0;
@@ -15977,12 +15345,7 @@ document.addEventListener('DOMContentLoaded', function () {
     return card;
   }
 
-  // Carte injectée hors de la page produit / grille : pas d'accès direct à
-  // toggleWishlist()/addToCart() (scope IIFE différent, non exposées sur
-  // window) — on reproduit localement la même logique via l'état global
-  // confirmé (window.wishlist, window.__getCart/__setCart, window.saveWishlist,
-  // window.updateBadges, window.updateWishlistIcons), même pattern que
-  // toggleSetsWishlist()/addToCartFromWidget() déjà utilisé pour le widget Sets.
+  // Utilise l’état global pour cette carte injectée hors de la grille produit.
   function toggleImqWishlist(icon) {
     var id = icon.dataset.id;
     if (!id) return;
@@ -15991,12 +15354,7 @@ document.addEventListener('DOMContentLoaded', function () {
     if (idx === -1) { window.wishlist.push(id); icon.classList.add('added'); }
     else { window.wishlist.splice(idx, 1); icon.classList.remove('added'); }
     if (typeof window.saveWishlist === 'function') window.saveWishlist();
-    // updateWishlistIcons() lit une variable `wishlist` LOCALE à un autre
-    // IIFE, jamais synchronisée avec window.wishlist qu'on vient de modifier
-    // ici — l'appeler directement réaffiche l'ancien état et annule
-    // visuellement la classe .added qu'on vient de poser (flash/glitch).
-    // __bbwReloadWishlist() existe précisément pour ce pont : il relit
-    // localStorage dans la variable locale avant de rafraîchir l'affichage.
+    // Recharge la wishlist avant de rafraîchir les icônes.
     if (typeof window.__bbwReloadWishlist === 'function') window.__bbwReloadWishlist();
     else if (typeof window.updateBadges === 'function' || typeof window.updateWishlistIcons === 'function') {
       if (typeof window.updateBadges === 'function') window.updateBadges();
@@ -16213,10 +15571,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     if ((cp.disable_right_click || 'no').toLowerCase() === 'yes') {
       document.addEventListener('contextmenu', function(e) {
-        // Exception ciblée : sur la page checkout, laisse le clic droit
-        // natif fonctionner dans les champs de saisie (coller une
-        // adresse, un code promo, etc.) — le reste du site et le reste
-        // de la page checkout restent protégés normalement.
+        // Autorise le clic droit dans les champs du checkout.
         const onCheckout = location.pathname.includes('/checkout/');
         const isFormField = e.target.closest('input, textarea, select');
         if (onCheckout && isFormField) return;
@@ -16729,18 +16084,7 @@ function injectColFbt() {
 
 
 /* ================================================================
-   BBW4LIFE — MINI LIKE/DISLIKE SUR CARTES PRODUIT
-   Même système de vote que #product-like-widget (page produit, plus
-   haut dans ce fichier — inchangé, backend save-reviews.js action
-   like-vote/get-likes partagé par productId) mais en mini version (2
-   icônes rondes sans compteur texte) superposée aux images produit sur
-   les cartes collection/panier/etc. — mêmes conteneurs que le
-   watermark, hors #main-image-slider (déjà géré par le widget page
-   produit) et jrgq-gallery-block (exclu).
-
-   ÉTAPE 1 (validation) : uniquement .col-card__media (collections) et
-   .cart-item-img-wrap / .cp-item-img-wrap (panier) — étendu aux autres
-   conteneurs une fois le rendu validé.
+   CURVAFIT — MINI LIKE/DISLIKE SUR CARTES PRODUIT
 ================================================================ */
 (function initMiniLikeDislike() {
   'use strict';
@@ -16848,12 +16192,7 @@ function injectColFbt() {
       dislikeBtn.classList.toggle('active', myVote === 'dislike');
     }
 
-    // ── Synchronisation instantanée : n'importe quel autre widget
-    //    like/dislike du même produit (page produit, sticky-atc, ou une
-    //    autre instance de ce mini-widget ailleurs sur la même page —
-    //    ex: le produit apparaît à la fois dans une collection et dans
-    //    le panier) met à jour ce widget-ci dès qu'un vote est émis,
-    //    même esprit que 'wishlist:change'. ──
+    // Synchronise les votes entre widgets du même produit.
     document.addEventListener('bbw:like-change', function (e) {
       const d = e.detail || {};
       if (d.productId !== productId) return;
@@ -16977,10 +16316,7 @@ function injectColFbt() {
     if (cfg.bg_color) logoEl.style.setProperty('--bbw-preload-bg', cfg.bg_color);
     wrap.appendChild(logoEl);
 
-    // Affichage minimum garanti : si l'image est déjà en cache navigateur,
-    // img.complete est vrai dès l'attache et le logo disparaîtrait avant
-    // même d'être peint à l'écran (0ms visible) — on force donc un délai
-    // minimum plutôt que de révéler instantanément.
+    // Garde le logo visible un court instant, même si l’image est déjà en cache.
     var attachedAt = Date.now();
     var MIN_VISIBLE_MS = 250;
     function reveal() {
@@ -17051,12 +16387,7 @@ function injectColFbt() {
 
 /* ════════════════════════════════════════════════════════════
    BBW COLLAPSIBLE INFO BLOCKS
-   Generic accordion behavior for any product-page info block
-   marked up with class="bbw-collapsible" on its wrapper and
-   class="bbw-collapsible__toggle" on its existing *__header
-   element. Injects a chevron icon into the header, wraps every
-   sibling after the header into a .bbw-collapsible__body, and
-   toggles open/closed on click. Blocks start closed.
+   Turns marked product info blocks into closed accordions.
 ════════════════════════════════════════════════════════════ */
 (function initCollapsibleInfoBlocks() {
   document.querySelectorAll('.bbw-collapsible').forEach(function (block) {
@@ -17102,10 +16433,6 @@ function injectColFbt() {
 
 /* ════════════════════════════════════════════════════════════
    P2 UPSELL COLLAPSIBLE — dédié au bloc "Complete Your Queen Look"
-   uniquement, indépendant du système générique .bbw-collapsible.
-   Le HTML porte déjà .p2-upsell-body (pas de réorganisation DOM à
-   faire ici) : ce script gère seulement le toggle ouvert/fermé.
-   Fermé par défaut, le client l'ouvre lui-même.
 ════════════════════════════════════════════════════════════ */
 (function initP2UpsellCollapsible() {
   document.querySelectorAll('.p2-upsell-collapsible').forEach(function (block) {
@@ -17246,11 +16573,7 @@ function injectColFbt() {
     const flipbookEl = document.getElementById('bbw-sets-flipbook');
     if (flipbookEl) flipbookEl.classList.toggle('has-turned-page', currentPage > 0);
 
-    // 1) Déclenche la rotation (classe is-turned) sans toucher au z-index
-    //    tout de suite : la page qui tourne doit rester visuellement
-    //    au-dessus de la page suivante pendant toute la bascule, sinon
-    //    celle-ci apparaît "par en dessous" avant que la page en cours
-    //    n'ait fini de tourner (effet slider au lieu d'un vrai flip).
+    // Garde la page active au premier plan pendant la rotation.
     allPages.forEach(el => {
       const i = Number(el.dataset.pageIndex);
       el.classList.toggle('is-turned', i < currentPage);
@@ -17301,11 +16624,7 @@ function injectColFbt() {
     overlay.classList.add('active');
     overlay.setAttribute('aria-hidden', 'false');
     opened = true;
-    // Suspend les animations continues en arrière-plan (marquee infini,
-    // shimmer skeleton, etc. sur les pages collections) tant que le popup
-    // est ouvert — sur certains moteurs non-Chromium, ces animations en
-    // boucle combinées au rendu 3D du flip-book créent un conflit de
-    // repaint qui fait "couper et reprendre" les pages du popup.
+    // Suspend les animations de fond pendant le flip-book pour éviter les conflits visuels.
     document.body.classList.add('bbw-sets-popup-open');
 
     clearTimeout(autoOpenTimer);

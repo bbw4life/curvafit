@@ -1,11 +1,7 @@
 // checkout.js
 document.addEventListener('DOMContentLoaded', async () => {
 
-    // Code promo restauré depuis un panier abandonné (rempli plus bas, dans
-    // le bloc RESTORE ABANDONED CART) — mémorisé ici pour être réellement
-    // appliqué (pas juste écrit dans le champ) une fois que le bouton
-    // #apply-promo et les données produits sont prêts, cf. plus bas après
-    // le fetch de products.data.json.
+    // Applique le code promo restaure apres le chargement des produits.
     let restoredPromoCode = null;
 
     // ====================== RESTORE ABANDONED CART ======================
@@ -182,18 +178,6 @@ document.addEventListener('DOMContentLoaded', async () => {
         renderCart();
 
         // ── Auto-application d'un code promo déjà en place dans le champ,
-        //    plutôt que de le laisser comme simple texte que le client doit
-        //    penser à valider lui-même via "Apply". Deux origines possibles,
-        //    ne jamais tenter les deux à la fois :
-        //    1) un panier abandonné restauré (?restore=…) qui avait déjà un
-        //       promoCode — restoredPromoCode, posé plus haut, prioritaire ;
-        //    2) un code affilié laissé par un popup promo ailleurs sur le
-        //       site (script.js écrit bbw_aff_promo_code/discount en
-        //       localStorage avant de rediriger ici).
-        //    Dans les deux cas on déclenche le VRAI bouton "Apply" (même
-        //    validation serveur que si le client l'avait tapé et cliqué
-        //    lui-même) plutôt que de dupliquer la logique de calcul de
-        //    remise, ce qui doublonnerait la réduction déjà posée par ce clic.
         const promoInputEl  = document.getElementById('promo-input');
         const applyPromoBtn = document.getElementById('apply-promo');
         if (restoredPromoCode && promoInputEl && applyPromoBtn) {
@@ -202,14 +186,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         } else if (affPromoCode && promoInputEl && applyPromoBtn && !promoInputEl.value) {
           promoInputEl.value = affPromoCode;
           applyPromoBtn.click();
-          // Le serveur marque déjà ce code "used" dès ce premier appel
-          // (cf. validate-promo-code.js — usage unique, indépendant du
-          // succès de la validation). On retire donc immédiatement le
-          // localStorage laissé par le popup pour ne pas re-proposer ce
-          // même code à chaque future visite de checkout — sinon le
-          // client se retrouverait à revoir "code already used" à
-          // chaque rechargement de la page, pour un code qui n'a
-          // jamais pu être réappliqué de toute façon.
+          // Retire le code affilie memorise apres sa premiere tentative.
           localStorage.removeItem('bbw_aff_promo_code');
           localStorage.removeItem('bbw_aff_promo_discount');
         }
@@ -240,12 +217,6 @@ document.addEventListener('DOMContentLoaded', async () => {
         // checkbox reste simplement cochable pour mettre à jour l'adresse.
     } else {
         // ====================== GUEST PRE-FILL (save info) ======================
-        // Un guestId n'existe en localStorage que si ce même navigateur a déjà
-        // coché "Save this information for next time" ici. S'il est absent
-        // (jamais sauvé, ou cache vidé depuis), il n'y a rien à restaurer —
-        // et donc rien à ré-écrire : l'ancienne ligne éventuelle côté serveur
-        // reste orpheline et inaccessible, ce qui revient à l'avoir "vidée"
-        // pour ce client.
         const guestId = localStorage.getItem('bbw_guest_id');
         if (guestId) {
             fetch('/guest-checkout-info', {
@@ -336,10 +307,6 @@ document.addEventListener('DOMContentLoaded', async () => {
    paymentOptions.forEach(option => {
         option.addEventListener('change', () => {
             // Ne pas écraser "Processing..." si une requête de paiement est
-            // déjà en cours (payButton.disabled) — changer de radio pendant
-            // ce court délai réseau ne relance rien (le clic est déjà
-            // parti), mais réafficher un autre libellé donnait l'impression
-            // trompeuse que le clic précédent n'avait pas été pris en compte.
             if (payButton.disabled) return;
             const labels = {
                 stripe:      'Pay with Card',
@@ -374,13 +341,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             if (trigger) trigger.style.borderColor = '#ccc';
         }
 
-        // City n'est qu'un <input type="hidden"> piloté par le dropdown
-        // personnalisé (#city-trigger) — sans ce check, un client qui ne
-        // sélectionne jamais de ville (ou dont le fetch de villes échoue)
-        // passait cette validation client sans le savoir, pour se faire
-        // rejeter côté serveur ("City required") après avoir déjà vu
-        // "Processing...", sans qu'aucun champ visible ne soit marqué en
-        // rouge pour lui indiquer quoi corriger.
+        // Verifie que le client a selectionne une ville dans la liste.
         const cityHidden = document.getElementById('city');
         if (!cityHidden || !cityHidden.value.trim()) {
             valid = false;
@@ -464,9 +425,6 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
 
     // ====================== NEWSLETTER OPT-IN ======================
-    // Coché + email pas déjà abonné → abonne. Coché + déjà abonné → le
-    // backend renvoie juste une erreur silencieuse (pas de doublon). Décoché
-    // → aucun appel, jamais de désabonnement déclenché depuis le checkout.
     function handleNewsletterOptIn(shippingData) {
         const checkbox = document.getElementById('ck-newsletter-optin');
         if (!checkbox || !checkbox.checked || !shippingData.email) return;
@@ -484,10 +442,6 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
 
     // ====================== SAVE INFO FOR NEXT TIME ======================
-    // Connecté : met à jour l'adresse du compte (bbw4life-accounts).
-    // Invité : sauvegarde dans la sheet Guest_Saved_Info, rattachée à un
-    // guestId généré localement — perdu si le cache est vidé, ce qui rend la
-    // ligne orpheline inatteignable (cf. commentaire du GUEST PRE-FILL).
     function handleSaveInfo(shippingData) {
         const checkbox = document.getElementById('ck-save-info');
         if (!checkbox || !checkbox.checked) return;
@@ -537,12 +491,6 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
 
     // ====================== PAYMENT ======================
-    // Étapes 1-2 (validation serveur + token anti-fraude), partagées par les
-    // 3 méthodes de paiement (Stripe, PayPal, crypto) — toutes passent par
-    // le même bouton "Pay Now" (pas de bouton SDK PayPal séparé sur cette
-    // page ; PayPal est géré par redirection vers checkoutnow, cf. plus bas).
-    // Lève une erreur (avec message déjà affiché via showErrorPopup) si la
-    // validation échoue — l'appelant n'a qu'à laisser l'exception remonter.
     async function runCheckoutValidation() {
         if (!validateForm()) throw new Error('__silent__');
         if (!cart.length) {
@@ -571,12 +519,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
         const discountedCart = getDiscountedCart();
         const selectedMethodPay = document.querySelector('.shipping-option.selected')?.dataset.method || 'Standard Shipping';
-        // Fallback si #total est absent/vide : recalculé depuis le sous-total
-        // brut moins la remise en une seule fois, plutôt qu'en resommant les
-        // prix de discountedCart (chacun déjà arrondi individuellement à 2
-        // décimales par getDiscountedCart) — évite qu'un panier à plusieurs
-        // articles accumule un petit écart d'arrondi par rapport au vrai
-        // total recalculé côté serveur avec la même formule à un seul arrondi.
+        // Recalcule le total si #total est absent ou vide.
         const clientSubtotal = parseFloat((getSubtotal() - discountAmount).toFixed(2));
         const clientTotal = parseFloat(document.getElementById('total').textContent.replace('$', '')) || clientSubtotal;
 
@@ -655,12 +598,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             const data = await response.json();
             if (!response.ok || !data.sessionId) throw new Error(data.error || 'Stripe session failed');
             localStorage.setItem("pendingOrder", "stripe");
-            // redirectToCheckout() ne rejette jamais : elle ne se résout QUE si
-            // la redirection elle-même échoue côté navigateur (ex: bloqueur de
-            // pub/extension qui bloque la navigation tierce) — en cas de succès
-            // la page quitte avant toute résolution. Sans ce check, un échec
-            // silencieux laissait le bouton bloqué sur "Processing..." pour
-            // toujours, sans message ni possibilité de réessayer.
+            // Signale un echec de redirection Stripe pour permettre un nouvel essai.
             const redirectResult = await stripe.redirectToCheckout({ sessionId: data.sessionId });
             if (redirectResult && redirectResult.error) {
                 throw new Error(redirectResult.error.message || 'Stripe redirect failed');
@@ -1039,10 +977,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         return cart.reduce((sum, item) => sum + (Number(item.price) || 0) * (Number(item.quantity) || 0), 0);
     }
 
-    // Une fois le seuil de livraison gratuite atteint, le code promo ne peut
-    // plus être combiné : on masque le champ de saisie (au lieu de juste
-    // bloquer au clic) et on efface toute réduction déjà appliquée, pour que
-    // la livraison gratuite et un code promo ne se cumulent jamais.
+    // Empeche le cumul du code promo et de la livraison gratuite.
     let _wasFreeByThreshold = false;
     function updateFreeShippingPromoLock(isFreeByThreshold) {
         const promoTitle      = document.getElementById('promo-title');
@@ -1061,14 +996,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                 freeShipMsg.innerHTML = `✨ <strong>Free Shipping Unlocked!</strong> Your order already qualifies for free shipping, so promo codes can't be stacked on top of this offer — but every stitch of savings is already working in your favor, Queen.`;
             }
             if (appliedPromo || discountAmount > 0 || affPromoApplied) {
-                // Efface aussi le marqueur sessionStorage posé lors de
-                // l'application du code affilié (cf. handler #apply-promo) —
-                // sans ça, il restait orphelin après ce reset et, si jamais
-                // il survivait jusqu'à runCheckoutValidation() dans un état
-                // incohérent, risquait de faire marquer le code "used" côté
-                // serveur pour une réduction qui n'a plus cours (déjà mis à
-                // l'abri par le check appliedPromo.isAffiliate là-bas, mais
-                // ce nettoyage évite de compter sur cette seule protection).
+                // Nettoie la session apres la suppression du code affilie.
                 if (affPromoApplied || appliedPromo?.isAffiliate) {
                     sessionStorage.removeItem('pendingAffPromo');
                 }
@@ -1081,9 +1009,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             if (promoInputGroup) promoInputGroup.style.display = '';
             if (promoMessage)    promoMessage.style.display = '';
             if (freeShipMsg)     freeShipMsg.style.display = 'none';
-            // #suggested-promo a sa propre logique dans updatePromoDisplay() —
-            // on la relance ici pour qu'elle reprenne la main correctement
-            // au lieu de deviner nous-mêmes son état.
+            // Actualise le code promo suggere.
             if (_wasFreeByThreshold && typeof updatePromoDisplay === 'function') updatePromoDisplay();
         }
         _wasFreeByThreshold = isFreeByThreshold;
@@ -1156,9 +1082,6 @@ document.addEventListener('DOMContentLoaded', async () => {
             ? cd.promo_free_product_ids
             : null;
         // Même choix persisté (localStorage) que le panier — sans ça, cette
-        // copie indépendante de la logique écrasait toujours le cadeau
-        // gratuit avec la liste femme par défaut, même après un choix
-        // "man" fait dans le drawer.
         const genderSelectorEnabled = (cd.show_promo_gender_selector || 'yes').trim().toLowerCase() === 'yes';
         const genderChoice = genderSelectorEnabled && window.getCartGenderChoice ? window.getCartGenderChoice() : 'woman';
         const freeIds = (genderSelectorEnabled && genderChoice === 'man' && manIds) ? manIds : womanIds;
@@ -1295,8 +1218,6 @@ document.addEventListener('DOMContentLoaded', async () => {
     const affCfg      = settings?.affiliation || {};
 
     // ── Garde : aucun code promo ne peut être combiné avec la livraison
-    //    gratuite une fois le seuil atteint (le champ est normalement déjà
-    //    masqué à ce stade — ceci protège aussi contre un état obsolète) ──
     const freeShipThreshGuard = parseFloat(cd.free_shipping_threshold) || 140;
     if (freeShipThreshGuard > 0 && getSubtotal() >= freeShipThreshGuard) {
         promoMessage.textContent = "This code cannot be combined with free shipping.";
@@ -1337,8 +1258,6 @@ document.addEventListener('DOMContentLoaded', async () => {
         promoMessage.textContent = "Promo codes cannot be used with free promotional items.";
         promoMessage.style.color = 'red'; return;
     }
-    // ══════════════════════════════════════════════════════
-    //  CODE BIRTHDAY — vérification 3 conditions obligatoires
     // ══════════════════════════════════════════════════════
     if (birthdayCode && input === birthdayCode) {
         const isLoggedIn  = localStorage.getItem('isLoggedIn') === 'true';
@@ -1454,8 +1373,6 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
 
     // ══════════════════════════════════════════════════════
-    //  CODE AFFILIÉ
-    // ══════════════════════════════════════════════════════
     const affPrefix = (affCfg.promo_code_prefix || '').toUpperCase();
     if (affPrefix && (input === affPrefix || input.startsWith(affPrefix + '-'))) {
         const isLoggedIn = localStorage.getItem('isLoggedIn') === 'true';
@@ -1478,8 +1395,6 @@ document.addEventListener('DOMContentLoaded', async () => {
             }
 
             // Le code affilié est un solde en $ qui se dépense commande après
-            // commande — la réduction appliquée ici est le plus petit entre
-            // le sous-total de la commande et le solde restant sur le code.
             const balance        = check.balance || 0;
             const freeShipThresh = parseFloat(cd.free_shipping_threshold) || 140;
             const subtotal       = getSubtotal();
@@ -1507,8 +1422,6 @@ document.addEventListener('DOMContentLoaded', async () => {
         }
     }
 
-    // ══════════════════════════════════════════════════════
-    //  CODES CLASSIQUES (basés sur quantité)
     // ══════════════════════════════════════════════════════
     const promo = promos.find(p => p.code.toUpperCase() === input);
     if (promo && promo.items === totalQuantity) {
