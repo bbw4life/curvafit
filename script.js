@@ -37,8 +37,6 @@ function isCurvafitDigitalEbookProduct(productOrId) {
   
   if (refParam) {
     localStorage.setItem('aff_ref', refParam);
-    const expires = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toUTCString();
-    document.cookie = `aff_ref=${encodeURIComponent(refParam)};expires=${expires};path=/;SameSite=Lax`;
     
     fetch('/save-account', {
       method: 'POST',
@@ -54,8 +52,6 @@ function isCurvafitDigitalEbookProduct(productOrId) {
   window.getAffRef = function() {
     const fromStorage = localStorage.getItem('aff_ref');
     if (fromStorage) return fromStorage;
-    const match = document.cookie.match(/(?:^|;\s*)aff_ref=([^;]+)/);
-    if (match) return decodeURIComponent(match[1]);
     return null;
   };
 })();
@@ -5979,9 +5975,7 @@ if (window.innerWidth <= 768) {
     hidePopup();
   });
 
-  // ── Appelé par saveCart() à chaque changement de panier — redémarre le
-  //    délai initial (jamais d'affichage immédiat après un ajout) puis
-  //    replanifie un affichage après ce nouveau délai.
+  // ── Appelé par saveCart()
   window.__rcRefresh = function() {
     const qty = getCartQty();
     updateTitle();
@@ -6400,10 +6394,6 @@ if (rcCheckoutBtn) {
   }
 })();
 
-
-// ── STORY ROWS (Femme / Homme) — même rendu visuel que #story-circles,
-// mais 2 sections indépendantes au-dessus de BBW Features, alimentées
-// chacune par leur propre clé settings (story_row_women / story_row_men).
 (function initStoryRows() {
   const settings = products.find(p => p.type === 'settings') || {};
 
@@ -6415,10 +6405,6 @@ if (rcCheckoutBtn) {
   }
 
   function makeItem(item) {
-    // Le CSS (.story-circle-label : max-width + overflow:hidden +
-    // text-overflow:ellipsis) gère déjà la coupe visuelle selon l'espace
-    // réel disponible — une troncature JS à longueur fixe en plus ne
-    // faisait que couper le titre bien plus tôt que nécessaire.
     const label = item.title;
     const img   = upgradeShopifyImageUrl(item.image, 300);
     const a = document.createElement('a');
@@ -9215,10 +9201,7 @@ window.BBW_WISHLIST_SLUG_MAP = BBW_WISHLIST_SLUG_MAP;
         const shareUrl = buildShareUrl();
         const message  = buildShareMessage(platform);
 
-        // ── Panneau de partage natif du téléphone (même système que les
-        // pages produit, cf. initProductShare plus haut dans ce fichier) —
-        // priorité sur mobile ; sans fallback popup séparé ici, le client
-        // est déjà dans le wishlist modal qui liste les autres options. ──
+        // ── Panneau de partage natif
         if (platform === 'native') {
             if (navigator.share) {
                 navigator.share({
@@ -9527,17 +9510,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
   /* ── DEVICE ACCOUNT FLAG — helpers ── */
   function bbwGetDeviceAccountEmail() {
-    var fromLS = localStorage.getItem('bbw_device_account_email');
-    if (fromLS) return fromLS;
-    var match = document.cookie.match(/(?:^|;\s*)bbw_device_account=([^;]+)/);
-    if (match) return decodeURIComponent(match[1]);
-    return null;
+    return localStorage.getItem('bbw_device_account_email') || null;
   }
 
   function bbwSetDeviceAccountEmail(email) {
     try { localStorage.setItem('bbw_device_account_email', email); } catch (e) {}
-    var expires = new Date(Date.now() + 400 * 24 * 60 * 60 * 1000).toUTCString();
-    document.cookie = 'bbw_device_account=' + encodeURIComponent(email) + ';expires=' + expires + ';path=/;SameSite=Lax';
   }
 
   /* ── ACCOUNT BLOCK POPUP — CSS injecté une seule fois ── */
@@ -10137,8 +10114,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
 
   // ── FORGOT PASSWORD LOGIC ──
-  // Étape 1 (pendingResetToken absent) : demande d'envoi d'un lien de reset par email.
-  // Étape 2 (pendingResetToken présent, via lien reçu par email) : finalise le nouveau mot de passe.
   if (paulForgotBtn) {
     paulForgotBtn.addEventListener('click', async () => {
       const errEl    = document.getElementById('forgot-error-msg');
@@ -13082,16 +13057,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     if (!widget || !toggle || !window_ || !messages || !input || !sendBtn) return;
 
-    /* ── Position par défaut mobile : à droite (au lieu de gauche), sans
-       toucher au système de drag existant. La classe .cf-right doit être
-       posée dès le départ pour que .cf-chat-window s'ouvre vers la gauche
-       et reste bien dans l'écran, cf. #cf-chat-widget.cf-right en CSS.
-       #cf-chat-toggle est un FRÈRE de #cf-chat-widget dans le DOM (pas un
-       enfant) — la classe doit donc aussi être posée sur le bouton
-       lui-même pour que les règles CSS #cf-chat-widget.cf-right
-       #cf-chat-toggle... puissent s'appliquer. Un drag utilisateur écrase
-       ensuite naturellement cette classe via updateWindowPos(), donc le
-       déplacement libre reste inchangé. ── */
+    /* ── Position par défaut mobile */
     if (window.innerWidth <= 480) {
       widget.classList.add('cf-right');
       toggle.classList.add('cf-right');
@@ -13106,12 +13072,7 @@ document.addEventListener('DOMContentLoaded', function () {
     let conversationHistory = [];
     try { conversationHistory = JSON.parse(sessionStorage.getItem('cf_history') || '[]'); } catch(e) {}
 
-    /* ── LIVE CHAT — état + polling ──
-       Tant que liveChatId est défini, les messages tapés par le client
-       partent vers l'action 'live_chat_message' (agent humain) au lieu
-       de l'IA. Le polling continue tant que la page reste ouverte, même
-       si le widget de chat est réduit (cf. demande explicite) — d'où son
-       intervalle géré hors de la logique d'ouverture/fermeture du widget. */
+    /* ── LIVE CHAT — état + polling */
     let liveChatId = null;
     let liveChatPollTimer = null;
     let liveChatLastCount = 0;
@@ -16269,17 +16230,11 @@ function injectColFbt() {
 
 /* ================================================================
    BBW4LIFE — CARD PRELOAD LOGO
-   Affiche le logo BBW4LIFE (sur fond légèrement teinté) dans toutes les
-   cards produit tant que leur image réelle n'est pas encore chargée,
-   pour éviter un flash de fond vide pendant le chargement — sur home,
-   cart drawer, cart page, collections, story circles. Réutilise les
-   mêmes conteneurs que le watermark (cf. initImageWatermark ci-dessus).
 ================================================================ */
 (function initCardPreloadLogo() {
   'use strict';
 
-  /* Conteneurs dédiés à l'image (occupent toute la zone image) : le logo
-     peut couvrir tout le wrap en position:absolute sans recouvrir de texte. */
+  /* Conteneurs dédiés à l'image */
   const CARD_SELECTORS =
     '.col-card__media, ' +
     '.rv-card__img-wrap, .fs-img-frame, .mini-media-slider, ' +
@@ -16289,8 +16244,6 @@ function injectColFbt() {
     '.col-hero__media, .col-qv-media, .cf-pc-img-wrap, ' +
     '.pdp-grid-card__media, .main-image, .thumbnail-item, .blog-card-img-wrap';
   const IMG_WRAP_SELECTORS = '.col-rv-card__img, .col-fbt-card__img';
-  /* Conteneurs mixtes (image + texte côte à côte, ex: flex) : on entoure
-     seulement l'<img> d'un wrapper dédié, pour ne pas recouvrir le texte. */
   const IMG_ONLY_SELECTORS = '.bd-product-item img, .fs-thumb';
 
   function getSettings() {
