@@ -593,7 +593,7 @@
   },
   {
     "title": "Gentle Walking - 4-Week Walking Guide",
-    "url": "/products/product1.html",
+    "product_id": "Pdg-Francenel-product1",
     "keywords": [
       "walking guide",
       "walking plan",
@@ -629,7 +629,7 @@
   },
   {
     "title": "Simple Meal Planner - 4 Weeks of Easy Meals and Shopping Lists",
-    "url": "/products/product2.html",
+    "product_id": "Pdg-Francenel-product2",
     "keywords": [
       "meal planner",
       "meal plan",
@@ -665,7 +665,7 @@
   },
   {
     "title": "Move at Home - 4 Weeks of Gentle Workouts",
-    "url": "/products/product3.html",
+    "product_id": "Pdg-Francenel-product3",
     "keywords": [
       "home workout",
       "exercise at home",
@@ -697,7 +697,7 @@
   },
   {
     "title": "High-Waisted Plus-Size Yoga Pants",
-    "url": "/products/product4.html",
+    "product_id": "Pdg-Francenel-product4",
     "keywords": [
       "yoga pants",
       "leggings",
@@ -729,7 +729,7 @@
   },
   {
     "title": "Plus-Size Shockproof Sports Bra",
-    "url": "/products/product5.html",
+    "product_id": "Pdg-Francenel-product5",
     "keywords": [
       "sports bra",
       "high support bra",
@@ -761,7 +761,7 @@
   },
   {
     "title": "Curvafit Nylon Yoga Vest",
-    "url": "/products/product6.html",
+    "product_id": "Pdg-Francenel-product6",
     "keywords": [
       "yoga vest",
       "yoga top",
@@ -795,7 +795,7 @@
   },
   {
     "title": "Curvafit Tennis Skort",
-    "url": "/products/product7.html",
+    "product_id": "Pdg-Francenel-product7",
     "keywords": [
       "tennis skort",
       "tennis skirt",
@@ -824,7 +824,7 @@
   },
   {
     "title": "Curvafit Sports Shorts",
-    "url": "/products/product8.html",
+    "product_id": "Pdg-Francenel-product8",
     "keywords": [
       "sports shorts",
       "workout shorts",
@@ -856,7 +856,7 @@
   },
   {
     "title": "Curvafit Shaping Hip Belt",
-    "url": "/products/product9.html",
+    "product_id": "Pdg-Francenel-product9",
     "keywords": [
       "hip belt",
       "resistance band",
@@ -887,7 +887,7 @@
   },
   {
     "title": "Printed Non-Slip Yoga Mat",
-    "url": "/products/product10.html",
+    "product_id": "Pdg-Francenel-product10",
     "keywords": [
       "yoga mat",
       "exercise mat",
@@ -920,7 +920,7 @@
   },
   {
     "title": "Fitness Water Bottle 1.3L",
-    "url": "/products/product11.html",
+    "product_id": "Pdg-Francenel-product11",
     "keywords": [
       "water bottle",
       "sports bottle",
@@ -954,7 +954,7 @@
   },
   {
     "title": "Longway Colorful Fitness Dumbbells",
-    "url": "/products/product12.html",
+    "product_id": "Pdg-Francenel-product12",
     "keywords": [
       "dumbbells",
       "dumbbell pair",
@@ -990,7 +990,7 @@
   },
   {
     "title": "M4 Smart Bracelet",
-    "url": "/products/product13.html",
+    "product_id": "Pdg-Francenel-product13",
     "keywords": [
       "M4 bracelet",
       "smart bracelet",
@@ -1026,7 +1026,7 @@
   },
   {
     "title": "Pocket Leggings for Every Move",
-    "url": "/products/product14.html",
+    "product_id": "Pdg-Francenel-product14",
     "keywords": [
       "pocket leggings",
       "leggings with pockets",
@@ -1056,7 +1056,7 @@
   },
   {
     "title": "Back on Track - A 14-Day Restart Guide",
-    "url": "/products/product15.html",
+    "product_id": "Pdg-Francenel-product15",
     "keywords": [
       "back on track guide",
       "14 day reset",
@@ -1092,7 +1092,7 @@
   },
   {
     "title": "How to Start Walking When You Are Plus Size: A Gentle 4-Week Plan",
-    "url": "/blog/article1.html",
+    "article_id": "card-1",
     "keywords": [
       "start walking",
       "walking for beginners",
@@ -1124,7 +1124,7 @@
   },
   {
     "title": "Simple Meal Prep for Busy Weeks: 10 Easy Ideas, No Strict Diet Needed",
-    "url": "/blog/article2.html",
+    "article_id": "card-2",
     "keywords": [
       "simple meal prep",
       "meal prep ideas",
@@ -1156,7 +1156,7 @@
   },
   {
     "title": "Chair Workouts for Beginners: 8 Gentle Moves at Home",
-    "url": "/blog/article3.html",
+    "article_id": "card-3",
     "keywords": [
       "chair workout",
       "chair exercises",
@@ -1184,7 +1184,7 @@
   },
   {
     "title": "How to Restart Your Routine After a Setback, Without Guilt",
-    "url": "/blog/article4.html",
+    "article_id": "card-4",
     "keywords": [
       "restart routine",
       "after a setback",
@@ -1213,7 +1213,7 @@
   },
   {
     "title": "Staying Consistent When Motivation Disappears: 7 Habits That Work",
-    "url": "/blog/article5.html",
+    "article_id": "card-5",
     "keywords": [
       "stay consistent",
       "low motivation",
@@ -1243,7 +1243,7 @@
   },
   {
     "title": "Anti-Chafing Tips for Plus-Size Women: What to Wear and Avoid",
-    "url": "/blog/article6.html",
+    "article_id": "card-6",
     "keywords": [
       "anti chafing",
       "thigh chafing",
@@ -1272,7 +1272,7 @@
   },
   {
     "title": "Your First Day at the Gym: A Calm Confidence-Building Guide",
-    "url": "/blog/article7.html",
+    "article_id": "card-7",
     "keywords": [
       "first day at gym",
       "gym beginner guide",
@@ -1305,7 +1305,7 @@
   },
   {
     "title": "The Plate Method: Balanced Meals Without Counting Calories",
-    "url": "/blog/article8.html",
+    "article_id": "card-8",
     "keywords": [
       "plate method",
       "balanced meals",

@@ -29,9 +29,10 @@
     const fetchProducts = window.__allProducts && window.__allProducts.length
       ? Promise.resolve(window.__allProducts)
       : fetch('/products.data.json').then(r => r.json());
+    const fetchArticles = window.__bbwArticleLinkDataPromise || fetch('/blog/blog-articles.json').then(r => r.json());
 
-    Promise.all([fetchSearch, fetchProducts])
-      .then(([searchData, productsData]) => {
+    Promise.all([fetchSearch, fetchProducts, fetchArticles])
+      .then(([searchData, productsData, blogData]) => {
 
         // Store in global if not already
         if (!window.__allProducts || !window.__allProducts.length) {
@@ -41,20 +42,19 @@
         // Real products (exclude settings object)
         const realProducts = productsData.filter(p => !p.type);
 
-        // Build a map: product id → product (e.g. "Pdg-Francenel-product7" → {...})
-        const productById = {};
-        realProducts.forEach(p => { productById[p.id] = p; });
+        // Match search entries to products by stable ID.
+        const productById = new Map(realProducts.map(product => [String(product.id), product]));
+        const articleById = new Map((blogData.cards || []).map(article => [String(article.id), article]));
 
-        // Merge: for type="product" entries, use the real title + image from products.data.json
+        // Resolve product and blog URLs through their source data.
         searchIndex = searchData.map(item => {
+          if (item.type === 'blog') {
+            const article = articleById.get(String(item.article_id));
+            return article ? { ...item, title: article.title, url: article.url, image: article.image || item.image || '' } : item;
+          }
           if (item.type !== 'product') return item;
 
-          // Match by URL pattern: /products/productN.html → "Pdg-Francenel-productN"
-          const match = (item.url || '').match(/product(\d+)\.html/);
-          if (!match) return item;
-
-          const productId = 'Pdg-Francenel-product' + match[1];
-          const prod = productById[productId];
+          const prod = productById.get(String(item.product_id));
           if (!prod) return item;
 
           // Enrich with real title and additional auto-keywords
@@ -69,6 +69,7 @@
           return {
             ...item,
             title:    prod.title,
+            url:      prod.url,
             image:    prod.image  || item.image  || '',
             price:    prod.price  || null,
             keywords: [...(item.keywords || []), ...autoKeywords]

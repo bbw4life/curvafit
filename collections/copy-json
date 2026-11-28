@@ -25,12 +25,12 @@
     "description": "A gentle 4-week walking PDF with gradual weekly plans, optional short walks, progress tracking, Sunday reflections, and a kind plan for missed days. Choose English, French, or Spanish.",
     "price": 1,
     "compare_price": 39.99,
-    "image": "/img/Curvafit%20-%20Gentle%20Walking%20ENG.png",
-    "image_hover": "/img/Gentle%20Walking-hover.png",
+    "image": "/img/ebook1-paul-1-eng.png",
+    "image_hover": "/img/ebook1-hover-paul.png",
     "colors": [
-      { "name": "English", "image": "/img/Curvafit%20-%20Gentle%20Walking%20ENG.png", "active": true },
-      { "name": "French", "image": "/img/Curvafit%20%E2%80%93%20Marche%20Douce%20FR.png", "active": true },
-      { "name": "Spanish", "image": "/img/Curvafit%20%E2%80%93%20Caminata%20Suave%20ES.png", "active": true }
+      { "name": "English", "image": "/img/ebook1-paul-1-eng.png", "active": true },
+      { "name": "French", "image": "/img/ebook1-paul-2-fr.png", "active": true },
+      { "name": "Spanish", "image": "/img/ebook1-paul-3-es.png", "active": true }
     ],
     "variants": [
       { "vid": "348860196", "color": "English", "price": 1, "active": true },
@@ -41,7 +41,10 @@
       "https://cdn.shopify.com/s/files/1/0746/5346/6724/files/Gentle-Walking-Francenel-1.png?v=1791307497",
       "https://cdn.shopify.com/s/files/1/0746/5346/6724/files/Gentle-Walking-Francenel-2.png?v=1791307497",
       "https://cdn.shopify.com/s/files/1/0746/5346/6724/files/Gentle-Walking-Francenel-3.png?v=1791307496",
-      "https://cdn.shopify.com/s/files/1/0746/5346/6724/files/Gentle-Walking-Francenel-banner-1.png?v=1791307496"
+      "https://cdn.shopify.com/s/files/1/0746/5346/6724/files/Gentle-Walking-Francenel-banner-1.png?v=1791307496",
+      "/img/ebook1-paul-1-eng.png",
+      "/img/ebook1-paul-2-fr.png",
+      "/img/ebook1-paul-3-es.png"
     ]
   },
   {
@@ -70,12 +73,12 @@
     "description": "A 20-page English PDF for four weeks of practical meal planning: weekly grids, categorized shopping lists, simple meal ideas, prep-ahead prompts, and a gentle reset for off-track days. No strict diet or forbidden foods. Choose English, French, or Spanish.",
     "price": 27.83,
     "compare_price": 38.99,
-    "image": "/img/Simple%20Meal%20Planner%20vers%20ENG.png",
-    "image_hover": "/img/Simple%20Meal%20Planner-hover.png",
+    "image": "/img/ebook2-paul-1-eng.png",
+    "image_hover": "/img/ebook2-hover-paul.png",
     "colors": [
-      { "name": "English", "image": "/img/Simple%20Meal%20Planner%20vers%20ENG.png", "active": true },
-      { "name": "French", "image": "/img/Planificateur%20de%20repas%20simple%20vers%20FR.png", "active": true },
-      { "name": "Spanish", "image": "/img/Planificador%20de%20Comidas%20Simple-vers%20ES.png", "active": true }
+      { "name": "English", "image": "/img/ebook2-paul-1-eng.png", "active": true },
+      { "name": "French", "image": "/img/ebook2-paul-2-fr.png", "active": true },
+      { "name": "Spanish", "image": "/img/ebook2-paul-3-es.png", "active": true }
     ],
     "variants": [
       { "vid": "346688130", "color": "English", "price": 27.83, "active": true },
@@ -86,7 +89,10 @@
       "https://cdn.shopify.com/s/files/1/0746/5346/6724/files/Simple-Meal-Planner-Francenel-1.png?v=1791307498",
       "https://cdn.shopify.com/s/files/1/0746/5346/6724/files/Simple-Meal-Planner-Francenel-2.png?v=1791307498",
       "https://cdn.shopify.com/s/files/1/0746/5346/6724/files/Simple-Meal-Planner-Francenel-3.png?v=1791307498",
-      "https://cdn.shopify.com/s/files/1/0746/5346/6724/files/Simple-Meal-Planner-Francenel-banner-1.png?v=1791307499"
+      "https://cdn.shopify.com/s/files/1/0746/5346/6724/files/Simple-Meal-Planner-Francenel-banner-1.png?v=1791307499",
+      "/img/ebook2-paul-1-eng.png",
+      "/img/ebook2-paul-2-fr.png",
+      "/img/ebook2-paul-3-es.png"
     ]
   },
   {
@@ -115,12 +121,12 @@
     "description": "A 31-page English PDF for four weeks of gentle at-home movement, with no equipment needed. Choose your pace, with a chair variation for every movement, planned rest days, and a flexible schedule. English, French, and Spanish editions.",
     "price": 19.09,
     "compare_price": 31.79,
-    "image": "/img/Move%20at%20home%20vers%20ENG.png",
-    "image_hover": "/img/Move%20at%20Home-hover.png",
+    "image": "/img/ebook3-paul-1-eng.png",
+    "image_hover": "/img/ebook3-hover-paul.png",
     "colors": [
-      { "name": "English", "image": "/img/Move%20at%20home%20vers%20ENG.png", "active": true },
-      { "name": "French", "image": "/img/Curvafit%20%E2%80%93%20Bouger%20%C3%A0%20la%20maison%20FR.png", "active": true },
-      { "name": "Spanish", "image": "/img/Curvafit%20%E2%80%93%20Mu%C3%A9vete%20en%20casa%20ES.png", "active": true }
+      { "name": "English", "image": "/img/ebook3-paul-1-eng.png", "active": true },
+      { "name": "French", "image": "/img/ebook3-paul-2-fr.png", "active": true },
+      { "name": "Spanish", "image": "/img/ebook3-paul-3-es.png", "active": true }
     ],
     "variants": [
       { "vid": "725838780", "color": "English", "price": 19.09, "active": true },
@@ -131,7 +137,10 @@
       "https://cdn.shopify.com/s/files/1/0746/5346/6724/files/Move-at-Home-Francenel-1.png?v=1791307497",
       "https://cdn.shopify.com/s/files/1/0746/5346/6724/files/Move-at-Home-Francenel-2.png?v=1791307496",
       "https://cdn.shopify.com/s/files/1/0746/5346/6724/files/Move-at-Home-Francenel-3.png?v=1791307497",
-      "https://cdn.shopify.com/s/files/1/0746/5346/6724/files/Move-at-Home-Francenel-banner-1.png?v=1791307498"
+      "https://cdn.shopify.com/s/files/1/0746/5346/6724/files/Move-at-Home-Francenel-banner-1.png?v=1791307498",
+      "/img/ebook3-paul-1-eng.png",
+      "/img/ebook3-paul-2-fr.png",
+      "/img/ebook3-paul-3-es.png"
     ]
   },
   {
@@ -802,12 +811,12 @@
     "description": "A 15-page PDF guide with gentle prompts to understand a setback, identify triggers, create a five-minute Plan B, practice kind self-talk, and choose one small next step. Available in English, French, and Spanish.",
     "price": 28.93,
     "compare_price": 39.99,
-    "image": "/img/Back%20on%20Track%20Vers%20ENG.png",
-    "image_hover": "/img/Back%20on%20Track-hover.png",
+    "image": "/img/ebook4-paul-1-eng.png",
+    "image_hover": "/img/ebook4-hover-paul.png",
     "colors": [
-      { "name": "English", "image": "/img/Back%20on%20Track%20Vers%20ENG.png", "active": true },
-      { "name": "French", "image": "/img/Reprendre%20le%20Cap-Vers%20FR.png", "active": true },
-      { "name": "Spanish", "image": "/img/Retoma%20el%20Rumbo%20vers%20ES.png", "active": true }
+      { "name": "English", "image": "/img/ebook4-paul-1-eng.png", "active": true },
+      { "name": "French", "image": "/img/ebook4-paul-2-fr.png", "active": true },
+      { "name": "Spanish", "image": "/img/ebook4-paul-3-es.png", "active": true }
     ],
     "variants": [
       { "vid": "149626760", "color": "English", "price": 28.93, "active": true },
@@ -818,7 +827,10 @@
       "https://cdn.shopify.com/s/files/1/0746/5346/6724/files/Back-on-Track-Francenel-1.png?v=1791307497",
       "https://cdn.shopify.com/s/files/1/0746/5346/6724/files/Back-on-Track-Francenel-2.png?v=1791307497",
       "https://cdn.shopify.com/s/files/1/0746/5346/6724/files/Back-on-Track-Francenel-3.png?v=1791307498",
-      "https://cdn.shopify.com/s/files/1/0746/5346/6724/files/Back-on-Track-Francenel-baner-1.png?v=1791307498"
+      "https://cdn.shopify.com/s/files/1/0746/5346/6724/files/Back-on-Track-Francenel-baner-1.png?v=1791307498",
+      "/img/ebook4-paul-1-eng.png",
+      "/img/ebook4-paul-2-fr.png",
+      "/img/ebook4-paul-3-es.png"
     ]
   },
   {
@@ -854,7 +866,7 @@
       "agent_name": "Sherline",
       "agent_title": "Curvafit Shopping Assistant",
       "agent_badge": "Style Support",
-      "agent_logo": "https://cdn.shopify.com/s/files/1/0978/0353/4627/files/curva_AI.png?v=1775586792",
+      "agent_logo": "/img/Sherline-agente.png",
       "hero_image": "https://cdn.shopify.com/s/files/1/0746/5346/6724/files/bbw.email.png?v=1782613828",
       "input_placeholder": "Ask Sherline about Curvafit guides, products, sizing or orders…",
       "typing_label": "Sherline is typing…",
@@ -915,12 +927,13 @@
       "progress_success_message": "🎉You've unlocked FREE shipping!",
       "promo_buy_quantity": 9,
       "promo_get_quantity": 3,
-      "show_promo_message": "Yes",
+      "show_promo_message": "Yes", 
+      "show_promo_gender_selector": "no",
       "show_banner_bxgx_widget": "yes",
       "show_media_counter": "yes",
       "show_mobile_zoom_icon": "yes",
-      "promo_free_product_ids_man": [ "Pdg-Francenel-product118", "Pdg-Francenel-product43", "Pdg-Francenel-product36" ],
-      "promo_free_product_ids": [ "Pdg-Francenel-product78", "Pdg-Francenel-product86", "Pdg-Francenel-product34" ],
+      "promo_free_product_ids_man": [ "Pdg-Francenel-product4", "Pdg-Francenel-product5", "Pdg-Francenel-product6" ],
+      "promo_free_product_ids": [ "Pdg-Francenel-product10", "Pdg-Francenel-product8", "Pdg-Francenel-product9" ],
       "promo_gender_select_image_woman": "https://cdn.shopify.com/s/files/1/0746/5346/6724/files/women.png?v=1788535552",
       "promo_gender_select_image_man": "https://cdn.shopify.com/s/files/1/0746/5346/6724/files/men.png?v=1788535534",
       "promo_initial_message": "Buy paul {buy} items, get {get} FREE!",
@@ -937,7 +950,7 @@
     },
     "remember_cart_popup": {
       "show": "yes",
-      "avatar_image": "https://cdn.shopify.com/s/files/1/0978/0353/4627/files/curva_AI.png?v=1775586792",
+      "avatar_image": "/img/Sherline-agente.png",
       "avatar_video_url": "",
       "position_bottom_right": "yes",
       "position_bottom_left": "no",
@@ -1387,9 +1400,9 @@
       ]
     },
     "mobile_links_behavior": {
-      "hide_completely": "yes",
+      "hide_completely": "no",
       "show_all_centered": "no",
-      "two_columns_mobile": "no"
+      "two_columns_mobile": "yes"
     },
     "newsletter_auto_popup": {
       "show": "yes",
@@ -1398,7 +1411,10 @@
     },
     "hero_banner": {
       "video_url": "",
-      "images": [ "/img/curva-banner-1.png", "/img/curva-banner-2.png", "/img/curva-banner-3.png" ],
+      "images": [
+      "/img/curva-banner-1.png", 
+      "/img/curva-banner-2.png", 
+      "/img/curva-banner-3.png" ],
       "mobile_images": [
         "/img/curva-banner-mobiles-1.png",
         "/img/curva-banner-mobiles-2.png",
@@ -1410,15 +1426,15 @@
       "show_individual_buttons": "yes",
       "button_1": {
         "text": "Explore Gentle Walking",
-        "url": "#curvafit-guides"
+        "url": "/products/product1.html"
       },
       "button_2": {
         "text": "See the Meal Planner",
-        "url": "#curvafit-guides"
+        "url": "/products/product2.html"
       },
       "button_3": {
-        "text": "Explore All Three Ebooks",
-        "url": "#curvafit-guides"
+        "text": "Explore Move at Home",
+        "url": "/products/product3.html"
       },
       "main_button": {
         "text": "Add the 3-Ebook Bundle to Cart",
@@ -1730,7 +1746,7 @@
       "disable_devtools_key": "yes"
     },
     "mini_product_slider": {
-      "title": "Queens And Kings Also Love These",
+      "title": "Curvafit Favorites",
       "product_ids": [
         "Pdg-Francenel-product1",
         "Pdg-Francenel-product2",
@@ -1756,7 +1772,6 @@
       "show": "yes",
       "logo_url": "/public/Logo-Curvafit.png",
       "bg_color": "rgba(184,146,90,0.07)"
-    },
-    "use_pretty_urls": "yes"
+    }
   }
 ]

@@ -94,8 +94,28 @@
   // le bouton du DOM (innerHTML) mais le premier script, déjà chargé,
   // ne re-scanne jamais ce nouveau bouton, qui reste alors sans href
   // résolu ni listener tant qu'aucun clic ne se produit (bouton "mort").
+  function resolveArticleLinks() {
+    var container = document.getElementById('header-container');
+    if (!container) return;
+    if (!window.__bbwArticleLinkDataPromise) {
+      window.__bbwArticleLinkDataPromise = fetch('/blog/blog-articles.json')
+        .then(function (response) {
+          if (!response.ok) throw new Error('Unable to load blog-articles.json');
+          return response.json();
+        });
+    }
+    window.__bbwArticleLinkDataPromise.then(function (data) {
+      var articles = new Map((data.cards || []).map(function (card) { return [String(card.id), card]; }));
+      container.querySelectorAll('a[data-article-link-id]').forEach(function (link) {
+        var article = articles.get(link.getAttribute('data-article-link-id'));
+        if (article && article.url) link.href = article.url;
+      });
+    }).catch(function (error) { console.error('[layout-loader] article links:', error); });
+  }
+
   var headerScriptLoaded = false;
   loadFragment('/src/components/header.html?v=nav-submenus-1', 'header-container', function () {
+    resolveArticleLinks();
     if (headerScriptLoaded) {
       // Le DOM du header vient d'être remplacé (revalidation réseau après
       // un cache périmé) : le script header.js déjà chargé n'a écouté que

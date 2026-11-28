@@ -602,33 +602,13 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     });
 
-    const PAGE_ORDER = [
+    const PAGE_ORDER_PREFIX = [
         '/',
         '/collections/curvafit-all-products.html',
-        '/curvafit/gentle-walking-4-week-guide',
-        '/curvafit/simple-meal-planner-4-weeks-easy-meals-shopping-lists',
-        '/curvafit/move-at-home-gentle-workouts-no-equipment',
-        '/curvafit/high-waisted-plus-size-yoga-pants',
-        '/curvafit/plus-size-shockproof-sports-bra',
-        '/curvafit/nylon-yoga-vest',
-        '/curvafit/tennis-skort',
-        '/curvafit/quick-dry-sports-shorts',
-        '/curvafit/shaping-hip-belt',
-        '/curvafit/printed-non-slip-yoga-mat',
-        '/curvafit/fitness-water-bottle-1-3l',
-        '/curvafit/colorful-fitness-dumbbells',
-        '/curvafit/m4-step-counting-smart-bracelet',
-        '/curvafit/pocket-leggings-for-every-move',
-        '/curvafit/back-on-track-14-day-restart-guide',
+    ];
+
+    const PAGE_ORDER_SUFFIX = [
         '/blog/blog.html',
-        '/curvafit/journal/how-to-start-walking-plus-size-gentle-4-week-plan',
-        '/curvafit/journal/simple-meal-prep-busy-weeks-easy-ideas-no-strict-diet',
-        '/curvafit/journal/chair-workouts-beginners-gentle-moves-home',
-        '/curvafit/journal/restart-routine-after-setback-without-guilt',
-        '/curvafit/journal/stay-consistent-when-motivation-disappears-7-habits',
-        '/curvafit/journal/anti-chafing-tips-plus-size-women',
-        '/curvafit/journal/first-day-gym-confidence-building-guide',
-        '/curvafit/journal/plate-method-balanced-meals-without-calorie-counting',
         '/page/contact.html',
         '/page/faq.html',
         '/page/order-tracking.html',
@@ -642,12 +622,22 @@ document.addEventListener('DOMContentLoaded', () => {
     ];
 
     document.getElementById('fnav-next').addEventListener('click', () => {
+      const productPages = products
+        .filter(product => !product.type && product.url)
+        .map(product => product.url);
+      const articleDataPromise = window.__bbwArticleLinkDataPromise || fetch('/blog/blog-articles.json').then(response => response.json());
+      articleDataPromise.then(blogData => {
+        const articlePages = (blogData.cards || []).map(article => article.url).filter(Boolean);
+        const PAGE_ORDER = [...PAGE_ORDER_PREFIX, ...productPages, '/blog/blog.html', ...articlePages, ...PAGE_ORDER_SUFFIX.filter(path => path !== '/blog/blog.html')];
       const currentPath = window.location.pathname;
       const idx = PAGE_ORDER.findIndex(p => currentPath.endsWith(p) || currentPath === p);
       const nextPage = idx !== -1 && idx < PAGE_ORDER.length - 1
         ? PAGE_ORDER[idx + 1]
         : PAGE_ORDER[0];
-      window.location.href = nextPage;
+        window.location.href = nextPage;
+      }).catch(error => {
+        console.error('[floating-nav] Unable to load article order:', error);
+      });
     });
 
     // ── Scroll par paliers de 10% ──
@@ -822,11 +812,12 @@ function showErrorPopup(message) {
 
   // ====================== GET PRODUCT URL ======================
   function getProductUrl(id) {
-  if (!products || !Array.isArray(products) || products.length === 0) { return '/collections/curvafit-all-products.html'; }
-  const productIndex = products.findIndex(p => String(p.id) === String(id));
-  if (productIndex === -1) { return '/collections/curvafit-all-products.html'; }
-  return `/products/product${productIndex + 1}.html`;
-}
+    if (!Array.isArray(products) || products.length === 0) {
+      return '/collections/curvafit-all-products.html';
+    }
+    const product = products.find(p => String(p.id) === String(id));
+    return product?.url || '/collections/curvafit-all-products.html';
+  }
 
   // ====================== PRODUCT MEDIA ======================
   // Détecte les vidéos à partir de l’extension de leur URL.
@@ -865,8 +856,7 @@ function showErrorPopup(message) {
     const altBase = escapeAttr(productTitle ? `${productTitle} — BBW4LIFE plus size` : 'BBW4LIFE plus size product');
     thumbsContainer.innerHTML = '';
     mainSlider.querySelectorAll('.main-image').forEach(el => el.remove());
-    // Retire le skeleton statique (product1.html etc.) posé sur l'image
-    // principale en attendant ce remplissage réel.
+    // Retire le skeleton statique de l'image avant d'afficher le média réel.
     const mainSkel = mainSlider.querySelector('[data-skel-main-image]');
     if (mainSkel) mainSkel.remove();
         // Charge une image plus petite sur mobile pour réduire le poids réseau.
@@ -2761,10 +2751,7 @@ function showErrorPopup(message) {
         }
 
         function resolveProductFromResult(item) {
-          const match = (item.url || '').match(/product(\d+)\.html/);
-          if (!match) return null;
-          const productId = 'Pdg-Francenel-product' + match[1];
-          return products.find(p => p.id === productId) || null;
+          return products.find(p => !p.type && String(p.id) === String(item.product_id)) || null;
         }
 
         // Résout la recherche en produits triés par pertinence.
@@ -3014,24 +3001,6 @@ function showErrorPopup(message) {
 
 
 
-              const PRODUCT_SLUGS = {
-                'Pdg-Francenel-product1': 'gentle-walking-4-week-guide',
-                'Pdg-Francenel-product2': 'simple-meal-planner-4-weeks-easy-meals-shopping-lists',
-                'Pdg-Francenel-product3': 'move-at-home-gentle-workouts-no-equipment',
-                'Pdg-Francenel-product4': 'high-waisted-plus-size-yoga-pants',
-                'Pdg-Francenel-product5': 'plus-size-shockproof-sports-bra',
-                'Pdg-Francenel-product6': 'nylon-yoga-vest',
-                'Pdg-Francenel-product7': 'tennis-skort',
-                'Pdg-Francenel-product8': 'quick-dry-sports-shorts',
-                'Pdg-Francenel-product9': 'shaping-hip-belt',
-                'Pdg-Francenel-product10': 'printed-non-slip-yoga-mat',
-                'Pdg-Francenel-product11': 'fitness-water-bottle-1-3l',
-                'Pdg-Francenel-product12': 'colorful-fitness-dumbbells',
-                'Pdg-Francenel-product13': 'm4-step-counting-smart-bracelet',
-                'Pdg-Francenel-product14': 'pocket-leggings-for-every-move',
-                'Pdg-Francenel-product15': 'back-on-track-14-day-restart-guide'
-              };
-
               // ── Récupérer les données du produit courant
               function getShareData() {
                 const productSection = document.querySelector('.product-section');
@@ -3041,11 +3010,8 @@ function showErrorPopup(message) {
                 const prod = allProds.find(function(p) { return p.id === pid; });
                 if (!prod) return null;
 
-                const slug     = PRODUCT_SLUGS[pid];
                 const isDigitalGuide = isCurvafitDigitalEbookProduct(pid);
-                const pageUrl  = slug
-                  ? window.location.origin + '/curvafit/' + slug
-                  : window.location.origin + (typeof getProductUrl === 'function' ? getProductUrl(pid) : window.location.pathname);
+                const pageUrl  = window.location.origin + (typeof getProductUrl === 'function' ? getProductUrl(pid) : window.location.pathname);
                 const title    = prod.title || '';
                 const price    = '$' + parseFloat(prod.price).toFixed(2);
                 const badge    = (prod.badge && prod.badge.text) ? prod.badge.text : '';
@@ -5727,9 +5693,15 @@ if (window.innerWidth <= 768) {
   }
   document.documentElement.style.setProperty('--bc-sep', activeSep);
 
+  function shortBreadcrumbTitle(title) {
+    const pageTitle = String(title || '').split('|')[0].trim();
+    return pageTitle.split(/\s+/).filter(Boolean).slice(0, 4).join(' ') || pageTitle;
+  }
+
   function build(title) {
     const currentPath    = window.location.pathname;
-    const currentTitle   = title.split('|')[0].trim() || title;
+    const currentProduct = window.__currentProduct || products.find(p => !p.type && String(p.id) === String(document.querySelector('.product-section[data-product-id]')?.dataset.productId));
+    const currentTitle   = currentProduct?.breadcrumb_title || shortBreadcrumbTitle(title);
     const currentNoExt   = currentPath.replace(/\.html$/, '');
 
     const BC_KEY = 'bc_visited';
@@ -5742,7 +5714,7 @@ if (window.innerWidth <= 768) {
     visited = visited.filter(p => p.url.replace(/\.html$/, '') !== currentNoExt);
 
     if (currentPath !== '/' && currentPath !== '/index-store.html') {
-      visited.unshift({ url: currentPath, title: currentTitle });
+      visited.unshift({ url: currentProduct?.url || currentPath, title: currentTitle, product_id: currentProduct?.id || null });
     }
 
     if (visited.length > BC_MAX) visited = visited.slice(0, BC_MAX);
@@ -5763,10 +5735,15 @@ if (window.innerWidth <= 768) {
       </li>`;
 
     visited.forEach(page => {
-      const isActive = page.url.replace(/\.html$/, '') === currentNoExt;
+      const visitedProduct = page.product_id
+        ? products.find(p => !p.type && String(p.id) === String(page.product_id))
+        : products.find(p => !p.type && p.url === page.url);
+      const visitedUrl = visitedProduct?.url || page.url;
+      const isActive = visitedUrl.replace(/\.html$/, '') === currentNoExt;
+      const visitedTitle = visitedProduct?.breadcrumb_title || shortBreadcrumbTitle(page.title);
       const li = document.createElement('li');
       li.className = 'bc-item' + (isActive ? ' bc-active' : '');
-      li.innerHTML = `<a href="${page.url}">${page.title}</a>`;
+      li.innerHTML = `<a href="${visitedUrl}">${visitedTitle}</a>`;
       list.appendChild(li);
     });
 
@@ -6560,7 +6537,7 @@ if (rcCheckoutBtn) {
         let satcTeaser       = null;
         let satcCollapseBtn  = null;
         if (bar) {
-          // Utilise data-product-id, car pretty-url.js réécrit le chemin.
+          // Utilise l’identifiant du produit pour retrouver sa page.
           const teaserPageMatch = (pid || '').match(/product(\d+)$/);
           const teaserPageNum   = teaserPageMatch ? parseInt(teaserPageMatch[1], 10) : null;
           const teaserIsBbwFeatures = teaserPageNum !== null &&
@@ -9042,29 +9019,6 @@ const cartWrapper = document.querySelector('.icon-wrapper:has(.cart-icon)');
   document.addEventListener('wishlist:change', () => { updateBadges(); updateWishlistIcons(); renderWishlist(); });
 
 
-// ================================================================
-//   WISHLIST SLUG MAP — déclaré UNE SEULE FOIS, partagé
-// ================================================================
-const BBW_WISHLIST_SLUG_MAP = {
-  'Pdg-Francenel-product1': 'gentle-walking-4-week-guide',
-  'Pdg-Francenel-product2': 'simple-meal-planner-4-weeks-easy-meals-shopping-lists',
-  'Pdg-Francenel-product3': 'move-at-home-gentle-workouts-no-equipment',
-  'Pdg-Francenel-product4': 'high-waisted-plus-size-yoga-pants',
-  'Pdg-Francenel-product5': 'plus-size-shockproof-sports-bra',
-  'Pdg-Francenel-product6': 'nylon-yoga-vest',
-  'Pdg-Francenel-product7': 'tennis-skort',
-  'Pdg-Francenel-product8': 'quick-dry-sports-shorts',
-  'Pdg-Francenel-product9': 'shaping-hip-belt',
-  'Pdg-Francenel-product10': 'printed-non-slip-yoga-mat',
-  'Pdg-Francenel-product11': 'fitness-water-bottle-1-3l',
-  'Pdg-Francenel-product12': 'colorful-fitness-dumbbells',
-  'Pdg-Francenel-product13': 'm4-step-counting-smart-bracelet',
-  'Pdg-Francenel-product14': 'pocket-leggings-for-every-move',
-  'Pdg-Francenel-product15': 'back-on-track-14-day-restart-guide'
-};
-// Exposé pour que les autres scripts puissent réutiliser cette table.
-window.BBW_WISHLIST_SLUG_MAP = BBW_WISHLIST_SLUG_MAP;
-
 // Native cart sharing from the drawer, using the same URL and payload as cart.html.
 (function initCartDrawerNativeShare() {
     const shareBtn = document.getElementById('cart-drawer-share');
@@ -9089,9 +9043,8 @@ window.BBW_WISHLIST_SLUG_MAP = BBW_WISHLIST_SLUG_MAP;
 
         const sharedIds = [];
         cart.forEach(function (item) {
-            const slug = BBW_WISHLIST_SLUG_MAP[item.id] || item.id;
             const quantity = Math.max(1, Number(item.quantity) || 1);
-            for (let i = 0; i < quantity; i++) sharedIds.push(slug);
+            for (let i = 0; i < quantity; i++) sharedIds.push(item.id);
         });
 
         const count = cart.reduce(function (sum, item) {
@@ -9109,7 +9062,7 @@ window.BBW_WISHLIST_SLUG_MAP = BBW_WISHLIST_SLUG_MAP;
         const subtotal = cart.reduce(function (sum, item) {
             return sum + (Number.parseFloat(item.price) || 0) * (Number(item.quantity) || 1);
         }, 0);
-        const shareUrl = window.location.origin + '/bbw4life/cart?cart_share=' +
+        const shareUrl = window.location.origin + '/cart.html?cart_share=' +
             encodeURIComponent(sharedIds.join(','));
         const message = 'Hey my friend! I am on BBW4LIFE.com and I put these ' + count +
             ' beautiful product' + (count > 1 ? 's' : '') + ' in my cart!\n' +
@@ -9139,16 +9092,16 @@ window.BBW_WISHLIST_SLUG_MAP = BBW_WISHLIST_SLUG_MAP;
     }
 
     function buildProductUrl(id) {
-        const slug = BBW_WISHLIST_SLUG_MAP[id];
-        return slug
-            ? window.location.origin + '/curvafit/' + slug
-            : window.location.origin + (typeof window.getProductUrl === 'function' ? window.getProductUrl(id) : '/collections/curvafit-all-products.html');
+        const path = typeof window.getProductUrl === 'function'
+            ? window.getProductUrl(id)
+            : '/collections/curvafit-all-products.html';
+        return window.location.origin + path;
     }
 
     function buildShareUrl() {
         if (!wishlist || wishlist.length === 0) return null;
-        const slugs = wishlist.map(id => BBW_WISHLIST_SLUG_MAP[id] || id).join(',');
-        return window.location.origin + '/collections/curvafit-all-products?wishlist_share=' + encodeURIComponent(slugs);
+        const sharedIds = wishlist.join(',');
+        return window.location.origin + '/collections/curvafit-all-products.html?wishlist_share=' + encodeURIComponent(sharedIds);
     }
 
     function buildShareMessage(platform) {
@@ -9256,14 +9209,10 @@ window.BBW_WISHLIST_SLUG_MAP = BBW_WISHLIST_SLUG_MAP;
 // ================================================================
 (function initWishlistShareReceiver() {
     const params = new URLSearchParams(window.location.search);
-    const sharedSlugs = params.get('wishlist_share');
-    if (!sharedSlugs) return;
+    const sharedIds = params.get('wishlist_share');
+    if (!sharedIds) return;
 
-    const reverseMap = {};
-    Object.keys(BBW_WISHLIST_SLUG_MAP).forEach(k => { reverseMap[BBW_WISHLIST_SLUG_MAP[k]] = k; });
-
-    let ids = decodeURIComponent(sharedSlugs).split(',').filter(Boolean);
-    ids = ids.map(s => reverseMap[s] || s);
+    const ids = sharedIds.split(',').filter(Boolean);
 
     function addSharedToWishlist() {
         // Met a jour localStorage puis demande a la wishlist de rafraichir son affichage.
@@ -10458,11 +10407,10 @@ document.addEventListener('DOMContentLoaded', () => {
        function getUrlFromId(productId) {
           if (!productId) return null;
           const prods = (window.__allProducts || []).filter(p => !p.type);
-          const idx = prods.findIndex(p => 
+          const product = prods.find(p =>
             String(p.id).trim() === String(productId).trim()
           );
-          if (idx === -1) return null;
-          return `/products/product${idx + 1}.html`;
+          return product?.url || null;
         }
 
         historyContainer.innerHTML = '<h2>Order History</h2>';
@@ -13299,6 +13247,12 @@ document.addEventListener('DOMContentLoaded', function () {
       out = out.replace(
         /\[([^\]]+)\]\(([^)]+)\)/g,
         (match, label, url) => {
+          if (url.startsWith('/products/')) {
+            const product = (window.__allProducts || []).find(item => !item.type && item.url === url);
+            return product
+              ? `<a data-product-link-id="${product.id}" class="cf-link-btn">${label} →</a>`
+              : `<strong>${label}</strong>`;
+          }
           if (url.startsWith('/') || url.startsWith('http')) {
             return `<a href="${url}" class="cf-link-btn" target="${url.startsWith('http') ? '_blank' : '_self'}">${label} →</a>`;
           }
@@ -13306,9 +13260,15 @@ document.addEventListener('DOMContentLoaded', function () {
         }
       );
 
+      (window.__allProducts || []).filter(product => !product.type && product.url).forEach(product => {
+        out = out.split(product.url).join(
+          `<a data-product-link-id="${product.id}" class="cf-link-btn">${product.title} →</a>`
+        );
+      });
+
       /* Auto-linkify current Curvafit product and customer-page paths */
       out = out.replace(
-        /(\/products\/product\d+\.html|\/curvafit\/[a-z0-9/-]+|\/page\/(contact|faq|order-tracking|medical-disclaimer)\.html|\/collections\/curvafit-all-products\.html|\/account\.html)/g,
+        /(\/curvafit\/[a-z0-9/-]+|\/page\/(contact|faq|order-tracking|medical-disclaimer)\.html|\/collections\/curvafit-all-products\.html|\/account\.html)/g,
         (url) => {
           const labels = {
             '/page/contact.html':                      'Contact us',
@@ -14862,7 +14822,10 @@ document.addEventListener('DOMContentLoaded', function () {
       ].forEach(function (item) {
         if (!item.el) return;
         item.el.textContent = item.cfg.text || 'Shop Now';
-        item.el.href        = item.cfg.url  || '#';
+        var linkedProduct = allProducts.find(function (product) {
+          return !product.type && String(product.id) === String(item.cfg.product_id);
+        });
+        item.el.href = linkedProduct && linkedProduct.url ? linkedProduct.url : '#';
         /* Afficher uniquement le bouton du slide courant */
         item.el.style.display = (item.idx === currentIdx) ? 'inline-block' : 'none';
       });
@@ -15710,12 +15673,12 @@ function injectFeaturedSpotlight() {
   /* Récupérer l'ID depuis le lien du bouton "View Product" */
   var viewBtn = section.querySelector('.fs-btn-primary');
   if (viewBtn && viewBtn.href) {
-    var match = viewBtn.href.match(/product(\d+)\.html/);
-    if (match && window.__allProducts) {
-      var idx = parseInt(match[1]) - 1;
-      var realProds = window.__allProducts.filter(function(p) { return !p.type; });
-      if (realProds[idx]) productId = realProds[idx].id;
-    }
+    var viewPath = new URL(viewBtn.href, window.location.origin).pathname;
+    var realProds = (window.__allProducts || []).filter(function(p) { return !p.type; });
+    var product = realProds.find(function(p) {
+      return p.url && new URL(p.url, window.location.origin).pathname === viewPath;
+    });
+    if (product) productId = product.id;
   }
 
   if (!productId) return;
@@ -15733,15 +15696,12 @@ function injectRecentlyViewed() {
     var imgWrap = card.querySelector('.rv-card__img-wrap');
     if (!imgWrap || imgWrap.querySelector('.bbw-mini-wish')) return;
 
-    var url = card.href || '';
-    var match = url.match(/product(\d+)\.html/);
-    if (!match || !window.__allProducts) return;
-
-    var idx = parseInt(match[1]) - 1;
-    var realProds = window.__allProducts.filter(function(p) { return !p.type; });
-    if (!realProds[idx]) return;
-
-    imgWrap.appendChild(makeBtn(realProds[idx].id));
+    var cardPath = new URL(card.href || '', window.location.origin).pathname;
+    var realProds = (window.__allProducts || []).filter(function(p) { return !p.type; });
+    var product = realProds.find(function(p) {
+      return p.url && new URL(p.url, window.location.origin).pathname === cardPath;
+    });
+    if (product) imgWrap.appendChild(makeBtn(product.id));
   });
 }
 
@@ -16424,9 +16384,8 @@ function injectColFbt() {
   let opened      = false;
 
   function getSetsProductUrl(allProducts, id) {
-    const idx = allProducts.findIndex(p => String(p.id) === String(id));
-    if (idx === -1) return '/collections/sets.html';
-    return `/products/product${idx + 1}.html`;
+    const product = allProducts.find(p => String(p.id) === String(id));
+    return product?.url || '/collections/sets.html';
   }
 
   function buildPagesData() {

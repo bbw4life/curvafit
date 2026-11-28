@@ -68,7 +68,7 @@ function buildProductIndex(rawData) {
       rating:       item.rating        || null,
       reviewsCount: item.reviews_count || null,
       badge:        item.badge ? (item.badge.text || '') : '',
-      url:          item.url || `/products/product${index + 1}.html`,
+      url:          item.url || '/collections/curvafit-all-products.html',
       eprolo_id:        item.eprolo_id
     };
   });
@@ -353,7 +353,7 @@ function buildBlogContext(blogData) {
   let text = '\nBLOG ARTICLES:\n';
   articles.forEach(a => {
     const title   = a.title    || a.name    || 'Untitled';
-    const url     = a.url      || a.slug    || a.link    || '/blog/blog.html';
+    const url     = a.url      || a.link    || '/blog/blog.html';
     const summary = a.summary  || a.excerpt || a.description || '';
     const cat     = a.category || a.tag     || '';
     const date    = a.date     || a.published_at || '';
@@ -1028,11 +1028,6 @@ export async function onRequestPost(context) {
       if (PAGE_MAP[url]) return { url, label: PAGE_MAP[url].label, icon: PAGE_MAP[url].icon };
       const matchingProduct = visibleProducts.find(product => product.url === url);
       if (matchingProduct) return { url, label: matchingProduct.title, icon: '🛍️' };
-      const pm = url.match(/^\/products\/product(\d+)\.html$/);
-      if (pm) {
-        const prod = visibleProducts[parseInt(pm[1], 10) - 1];
-        return { url, label: prod ? prod.title : `Product ${pm[1]}`, icon: '🛍️' };
-      }
       return { url, label: 'Visit Page', icon: '🔗' };
     });
 

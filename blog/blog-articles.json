@@ -45,7 +45,7 @@
       "views": "4.1k",
       "date": "Oct 10, 2026",
       "readTime": "6 min",
-      "url": "/blog/article1.html"
+      "url": "/blog/How-to-Start-Walking.html"
     },
     {
       "id": "card-2",
@@ -66,7 +66,7 @@
       "views": "3.8k",
       "date": "Oct 12, 2026",
       "readTime": "5 min",
-      "url": "/blog/article2.html"
+      "url": "/blog/Easy-Meal-Prep.html"
     },
     {
       "id": "card-3",
@@ -87,7 +87,7 @@
       "views": "6.3k",
       "date": "Oct 14, 2026",
       "readTime": "4 min",
-      "url": "/blog/article3.html"
+      "url": "/blog/Chair-Workouts.html"
     },
     {
       "id": "card-4",
@@ -108,7 +108,7 @@
       "views": "2.9k",
       "date": "Oct 16, 2026",
       "readTime": "6 min",
-      "url": "/blog/article4.html"
+      "url": "/blog/How-to-Restart-Your-Routine.html"
     },
     {
       "id": "card-5",
@@ -129,7 +129,7 @@
       "views": "7.1k",
       "date": "Oct 18, 2026",
       "readTime": "8 min",
-      "url": "/blog/article5.html"
+      "url": "/blog/Build-Steady-Habits.html"
     },
     {
       "id": "card-6",
@@ -150,7 +150,7 @@
       "views": "8.4k",
       "date": "Oct 20, 2026",
       "readTime": "5 min",
-      "url": "/blog/article6.html"
+      "url": "/blog/Anti-Chafing-Tips.html"
     },
     {
       "id": "card-7",
@@ -171,7 +171,7 @@
       "views": "5.7k",
       "date": "Oct 22, 2026",
       "readTime": "7 min",
-      "url": "/blog/article7.html"
+      "url": "/blog/First-Gym-Visit.html"
     },
     {
       "id": "card-8",
@@ -192,7 +192,7 @@
       "views": "9.2k",
       "date": "Oct 25, 2026",
       "readTime": "5 min",
-      "url": "/blog/article8.html"
+      "url": "/blog/Plate-Method.html"
     }
   ],
   "popular": [
@@ -204,7 +204,7 @@
       "title": "Staying Consistent When Motivation Disappears: 7 Habits That Actually Work",
       "views": "7.1k",
       "readTime": "8 min",
-      "url": "/blog/article5.html"
+      "url": "/blog/Build-Steady-Habits.html"
     },
     {
       "rank": "02",
@@ -214,7 +214,7 @@
       "title": "Chair Workouts for Beginners: 8 Gentle Moves You Can Do at Home",
       "views": "6.3k",
       "readTime": "4 min",
-      "url": "/blog/article3.html"
+      "url": "/blog/Chair-Workouts.html"
     },
     {
       "rank": "03",
@@ -224,7 +224,7 @@
       "title": "How to Start Walking When You're Plus Size: A Gentle 4-Week Plan",
       "views": "4.1k",
       "readTime": "6 min",
-      "url": "/blog/article1.html"
+      "url": "/blog/How-to-Start-Walking.html"
     },
     {
       "rank": "04",
@@ -234,7 +234,7 @@
       "title": "Simple Meal Prep for Busy Weeks: 10 Easy Ideas, No Strict Diet Needed",
       "views": "3.8k",
       "readTime": "5 min",
-      "url": "/blog/article2.html"
+      "url": "/blog/Easy-Meal-Prep.html"
     }
   ],
   "authors": [],

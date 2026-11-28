@@ -3,6 +3,28 @@
 //  Version optimisée SEO — Mai 2026
 // ═══════════════════════════════════════════════════════
 
+const productDataPromiseKey = '__curvafitProductDataPromise';
+function loadProductData() {
+    if (!window[productDataPromiseKey]) {
+        window[productDataPromiseKey] = fetch('/products.data.json').then(response => {
+            if (!response.ok) throw new Error('Unable to load products.data.json');
+            return response.json();
+        });
+    }
+    return window[productDataPromiseKey];
+}
+
+const blogDataPromiseKey = '__bbwArticleLinkDataPromise';
+function loadBlogArticleData() {
+    if (!window[blogDataPromiseKey]) {
+        window[blogDataPromiseKey] = fetch('/blog/blog-articles.json').then(response => {
+            if (!response.ok) throw new Error('Unable to load blog-articles.json');
+            return response.json();
+        });
+    }
+    return window[blogDataPromiseKey];
+}
+
 const SEO_MAP = {
 
     // ─────────────────────────────────────────────────────
@@ -157,177 +179,154 @@ const SEO_MAP = {
     // PRODUCTS
     // ─────────────────────────────────────────────────────
 
-    '/products/product1.html': {
+    'Pdg-Francenel-product1': {
         title: 'Gentle Walking: 4-Week Walking Guide | Curvafit',
         description: 'Build a steady walking routine with Gentle Walking, a 4-week PDF guide featuring gradual plans, weekly check-ins, a progress tracker, and a kind reset for missed days.',
         keywords: 'Gentle Walking PDF, four-week walking guide, walking habit planner, gentle walking routine, Curvafit',
         og_image: 'https://cdn.shopify.com/s/files/1/0746/5346/6724/files/Gentle-Walking-Francenel-1.png?v=1791307497',
         site_name: 'Curvafit',
-        canonical: 'https://curvafit.com/curvafit/gentle-walking-4-week-guide'
     },
 
-    '/products/product2.html': {
+    'Pdg-Francenel-product2': {
         title: 'Simple Meal Planner: 4 Weeks of Easy Meals and Shopping Lists | Curvafit',
         description: 'Plan four weeks of simple meals with flexible meal grids, categorized shopping lists, easy ideas, and prep-ahead prompts. No strict diet or forbidden foods.',
         keywords: 'Simple Meal Planner PDF, four-week meal planner, easy meal ideas, shopping lists, meal prep planner, Curvafit',
         og_image: 'https://cdn.shopify.com/s/files/1/0746/5346/6724/files/Simple-Meal-Planner-Francenel-1.png?v=1791307498',
         site_name: 'Curvafit',
-        canonical: 'https://curvafit.com/curvafit/simple-meal-planner-4-weeks-easy-meals-shopping-lists'
     },
 
-    '/products/product3.html': {
+    'Pdg-Francenel-product3': {
         title: 'Move at Home: 4 Weeks of Gentle Workouts, No Equipment | Curvafit',
         description: 'Try a gentle four-week movement plan at home with no equipment, chair variations for every movement, flexible levels, and planned rest days.',
         keywords: 'Move at Home PDF, gentle workouts at home, no-equipment movement guide, chair exercise variations, four-week movement plan, Curvafit',
         og_image: 'https://cdn.shopify.com/s/files/1/0746/5346/6724/files/Move-at-Home-Francenel-1.png?v=1791307497',
         site_name: 'Curvafit',
-        canonical: 'https://curvafit.com/curvafit/move-at-home-gentle-workouts-no-equipment'
     },
 
-    '/products/product15.html': {
+    'Pdg-Francenel-product15': {
         title: 'Back on Track: A 14-Day Restart Guide Without Guilt | Curvafit',
         description: 'A 15-page PDF guide with gentle prompts, a five-minute Plan B, and practical ways to return to simple routines one day at a time. Available in English, French, and Spanish.',
         keywords: 'Back on Track PDF, 14-day restart guide, five-minute Plan B, gentle habit guide, restart without guilt, Curvafit',
         og_image: 'https://cdn.shopify.com/s/files/1/0746/5346/6724/files/Back-on-Track-Francenel-1.png?v=1791307497',
         site_name: 'Curvafit',
-        canonical: 'https://curvafit.com/curvafit/back-on-track-14-day-restart-guide'
     },
 
     // PHYSICAL PRODUCTS — Curvafit
-    '/products/product4.html': {
+    'Pdg-Francenel-product4': {
         title: 'High-Waisted Yoga Pants for Comfortable Movement | Curvafit',
         description: 'Move through yoga, walks, and everyday activity with high-waisted pants designed for comfortable coverage and a flexible feel.',
         keywords: 'high-waisted yoga pants, plus-size activewear, workout pants for women, yoga clothing, Curvafit',
         og_image: 'https://cdn.shopify.com/s/files/1/0746/5346/6724/files/curvafit-francenel-product4-principale.png?v=1791735640', site_name: 'Curvafit',
-        canonical: 'https://curvafit.com/curvafit/high-waisted-plus-size-yoga-pants'
     },
-    '/products/product5.html': {
+    'Pdg-Francenel-product5': {
         title: 'High-Support Sports Bra for Active Movement | Curvafit',
         description: 'Feel more supported during workouts with a wire-free sports bra featuring a full-cup fit, fixed straps, and a soft sponge insert.',
         keywords: 'high-support sports bra, wire-free workout bra, full-cup sports bra, Curvafit',
         og_image: 'https://cdn.shopify.com/s/files/1/0746/5346/6724/files/curvafit-francenel-product5-principale.png?v=1791735621', site_name: 'Curvafit',
-        canonical: 'https://curvafit.com/curvafit/plus-size-shockproof-sports-bra'
     },
-    '/products/product6.html': {
+    'Pdg-Francenel-product6': {
         title: 'Wire-Free Yoga Vest with Sponge Pad | Curvafit',
         description: 'Move comfortably through yoga and daily activity in a wire-free vest with an included sponge pad for coverage.',
         keywords: 'wire-free yoga vest, sports bra vest, yoga top with sponge pad, Curvafit',
         og_image: 'https://cdn.shopify.com/s/files/1/0746/5346/6724/files/curvafit-francenel-product6-principale.png?v=1791735519', site_name: 'Curvafit',
-        canonical: 'https://curvafit.com/curvafit/nylon-yoga-vest'
     },
-    '/products/product7.html': {
+    'Pdg-Francenel-product7': {
         title: 'Tennis Skort with Flexible Lining | Curvafit',
         description: 'Move freely on court with a tennis skort designed with a flexible spandex lining for coverage during active play.',
         keywords: 'women tennis skort, tennis skirt with shorts, activewear for court, Curvafit',
         og_image: 'https://cdn.shopify.com/s/files/1/0746/5346/6724/files/curvafit-francenel-product7-principale.png?v=1791735485', site_name: 'Curvafit',
-        canonical: 'https://curvafit.com/curvafit/tennis-skort'
     },
-    '/products/product8.html': {
+    'Pdg-Francenel-product8': {
         title: 'Quick-Dry Sports Shorts for Workouts | Curvafit',
         description: 'Stay focused on your workout in breathable, quick-drying shorts made for training and warm-weather movement.',
         keywords: 'quick-dry sports shorts, women workout shorts, breathable training shorts, Curvafit',
         og_image: 'https://cdn.shopify.com/s/files/1/0746/5346/6724/files/curvafit-francenel-product8-principale.png?v=1791735530', site_name: 'Curvafit',
-        canonical: 'https://curvafit.com/curvafit/quick-dry-sports-shorts'
     },
-    '/products/product9.html': {
+    'Pdg-Francenel-product9': {
         title: 'Shaping Hip Belt for Yoga and Training | Curvafit',
         description: 'Add focused resistance to glute exercises, yoga, and strength sessions with a flexible shaping band for home or gym workouts.',
         keywords: 'hip resistance band, glute training band, yoga shaping belt, strength training accessory, Curvafit',
         og_image: 'https://cdn.shopify.com/s/files/1/0746/5346/6724/files/curvafit-francenel-product9-principale.png?v=1791735596', site_name: 'Curvafit',
-        canonical: 'https://curvafit.com/curvafit/shaping-hip-belt'
     },
-    '/products/product10.html': {
+    'Pdg-Francenel-product10': {
         title: 'Printed Non-Slip Yoga Mat for Home Workouts | Curvafit',
         description: 'Practice with more confidence on a yoga mat with a sweat-absorbing suede-like top and a wave-textured TPE base designed for floor grip.',
         keywords: 'non-slip yoga mat, printed exercise mat, TPE yoga mat, Pilates mat, Curvafit',
         og_image: 'https://cdn.shopify.com/s/files/1/0746/5346/6724/files/curvafit-francenel-product10-principale.png?v=1791735506', site_name: 'Curvafit',
-        canonical: 'https://curvafit.com/curvafit/printed-non-slip-yoga-mat'
     },
-    '/products/product11.html': {
+    'Pdg-Francenel-product11': {
         title: '1.3L Fitness Water Bottle with Twist-Lock Lid | Curvafit',
         description: 'Keep water close during workouts and busy days with a 1.3L sports bottle, easy-to-read intake markings, and a twist-lock lid.',
         keywords: '1.3L fitness water bottle, sports water bottle, workout hydration bottle, Curvafit',
         og_image: 'https://cdn.shopify.com/s/files/1/0746/5346/6724/files/curvafit-francenel-product11-principale.png?v=1791735581', site_name: 'Curvafit',
-        canonical: 'https://curvafit.com/curvafit/fitness-water-bottle-1-3l'
     },
-    '/products/product12.html': {
+    'Pdg-Francenel-product12': {
         title: 'Fitness Dumbbells for Home Strength Training | Curvafit',
         description: 'Add simple strength training to your home routine with compact dumbbells available in several weight options.',
         keywords: 'fitness dumbbells, home workout weights, strength training dumbbells, Curvafit',
         og_image: 'https://cdn.shopify.com/s/files/1/0746/5346/6724/files/curvafit-francenel-product12-principale.png?v=1791735497', site_name: 'Curvafit',
-        canonical: 'https://curvafit.com/curvafit/colorful-fitness-dumbbells'
     },
-    '/products/product13.html': {
+    'Pdg-Francenel-product13': {
         title: 'M4 Smart Bracelet with Step Counter | Curvafit',
         description: 'Keep a simple activity check-in close with the M4 bracelet?s step-counting feature and touch display, compatible with Android and iOS.',
         keywords: 'M4 smart bracelet, step counter bracelet, activity tracker, Android iOS fitness bracelet, Curvafit',
         og_image: 'https://cdn.shopify.com/s/files/1/0746/5346/6724/files/curvafit-francenel-product13-principale.png?v=1791735492', site_name: 'Curvafit',
-        canonical: 'https://curvafit.com/curvafit/m4-step-counting-smart-bracelet'
     },
-    '/products/product14.html': {
+    'Pdg-Francenel-product14': {
         title: 'Pocket Leggings for Walking and Workouts | Curvafit',
         description: 'Keep small essentials close while moving through walks, workouts, and errands in comfortable cropped leggings with practical pockets.',
         keywords: 'leggings with pockets, women active leggings, workout leggings with pockets, Curvafit',
         og_image: 'https://cdn.shopify.com/s/files/1/0746/5346/6724/files/curvafit-francenel-product14-principale.png?v=1791735650', site_name: 'Curvafit',
-        canonical: 'https://curvafit.com/curvafit/pocket-leggings-for-every-move'
     },
 
     // CURVAFIT JOURNAL ARTICLES
-    '/blog/article1.html': {
+    'card-1': {
         title: 'Gentle 4-Week Walking Plan for Beginners | Curvafit',
         description: 'Start walking gradually with a flexible four-week plan, manageable walks, progress check-ins, and a kind approach to missed days.',
         keywords: 'beginner walking plan, gentle walking routine, four-week walking plan, Curvafit Journal',
         og_image: 'https://cdn.shopify.com/s/files/1/0746/5346/6724/files/Article_card_1.1.png?v=1779050358', site_name: 'Curvafit',
-        canonical: 'https://curvafit.com/curvafit/journal/how-to-start-walking-plus-size-gentle-4-week-plan'
     },
-    '/blog/article2.html': {
+    'card-2': {
         title: 'Easy Meal Prep for Busy Weeks: 10 Ideas | Curvafit',
         description: 'Plan busy-week meals with 10 flexible prep ideas, simple shopping-list prompts, and no strict diet rules.',
         keywords: 'easy meal prep ideas, weekly meal planning, busy-week meals, Curvafit Journal',
         og_image: 'https://cdn.shopify.com/s/files/1/0746/5346/6724/files/Article_card_2.1.png?v=1779050358', site_name: 'Curvafit',
-        canonical: 'https://curvafit.com/curvafit/journal/simple-meal-prep-busy-weeks-easy-ideas-no-strict-diet'
     },
-    '/blog/article3.html': {
+    'card-3': {
         title: '8 Gentle Chair Workouts to Try at Home | Curvafit',
         description: 'Try eight beginner-friendly movements at home, each with a chair option and no equipment needed.',
         keywords: 'chair workouts for beginners, gentle exercise at home, seated movement, Curvafit Journal',
         og_image: 'https://cdn.shopify.com/s/files/1/0746/5346/6724/files/Article_card_3.1.png?v=1779050358', site_name: 'Curvafit',
-        canonical: 'https://curvafit.com/curvafit/journal/chair-workouts-beginners-gentle-moves-home'
     },
-    '/blog/article4.html': {
+    'card-4': {
         title: 'How to Restart a Routine After a Setback | Curvafit',
         description: 'Return to healthy routines without guilt using reflection prompts, a small Plan B, and one manageable next step.',
         keywords: 'restart healthy routine, rebuild habits after setback, getting back on track, Curvafit Journal',
         og_image: 'https://cdn.shopify.com/s/files/1/0746/5346/6724/files/Article_card_4.1.png?v=1779050358', site_name: 'Curvafit',
-        canonical: 'https://curvafit.com/curvafit/journal/restart-routine-after-setback-without-guilt'
     },
-    '/blog/article5.html': {
+    'card-5': {
         title: '7 Habits for Consistency When Motivation Is Low | Curvafit',
         description: 'Use small starts, helpful cues, and a flexible backup plan to make routines easier to return to.',
         keywords: 'stay consistent with habits, low motivation routine, build sustainable habits, Curvafit Journal',
         og_image: 'https://cdn.shopify.com/s/files/1/0746/5346/6724/files/Article_card_5.1.png?v=1779050358', site_name: 'Curvafit',
-        canonical: 'https://curvafit.com/curvafit/journal/stay-consistent-when-motivation-disappears-7-habits'
     },
-    '/blog/article6.html': {
+    'card-6': {
         title: 'Plus-Size Anti-Chafing Tips for Everyday Comfort | Curvafit',
         description: 'Learn how smoother fabrics, comfortable fits, and practical layers can help reduce chafing during movement.',
         keywords: 'anti-chafing tips, prevent thigh chafing, plus-size clothing comfort, Curvafit Journal',
         og_image: 'https://cdn.shopify.com/s/files/1/0746/5346/6724/files/Article_card_6.1.png?v=1779050358', site_name: 'Curvafit',
-        canonical: 'https://curvafit.com/curvafit/journal/anti-chafing-tips-plus-size-women'
     },
-    '/blog/article7.html': {
+    'card-7': {
         title: 'First Day at the Gym: A Calm Beginner Guide | Curvafit',
         description: 'Prepare for a first gym visit with a simple plan, an easy starting activity, breaks, and questions for staff.',
         keywords: 'first day at the gym, beginner gym guide, gym confidence tips, Curvafit Journal',
         og_image: 'https://cdn.shopify.com/s/files/1/0746/5346/6724/files/Article_card_7.1.png?v=1779050358', site_name: 'Curvafit',
-        canonical: 'https://curvafit.com/curvafit/journal/first-day-gym-confidence-building-guide'
     },
-    '/blog/article8.html': {
+    'card-8': {
         title: 'Plate Method: Balanced Meals Without Calorie Counting | Curvafit',
         description: 'Use a flexible plate as a visual starting point for meals with vegetables, protein, and grains, without calorie counting.',
         keywords: 'plate method meals, balanced meals without calorie counting, flexible meal planning, Curvafit Journal',
         og_image: 'https://cdn.shopify.com/s/files/1/0746/5346/6724/files/Article_card_8.1.png?v=1779050357', site_name: 'Curvafit',
-        canonical: 'https://curvafit.com/curvafit/journal/plate-method-balanced-meals-without-calorie-counting'
     },
 
     // SUPPORT PAGES
@@ -349,7 +348,6 @@ const SEO_MAP = {
         description: 'Build a steady walking routine with a four-week PDF guide featuring gradual walking plans, weekly check-ins, a progress tracker, and a kind reset for missed days.',
         keywords: 'Gentle Walking PDF, four-week walking guide, beginner walking plan, walking habit planner, Curvafit',
         og_image: 'https://curvafit.com/img/curva-banner-1.png', site_name: 'Curvafit',
-        canonical: 'https://curvafit.com/curvafit/gentle-walking-4-week-guide', robots: 'noindex, follow'
     },
 
     // NON-INDEXABLE UTILITY PAGES
@@ -428,22 +426,22 @@ function injectBlogSchema() {
 ════════════════════════════════════════════════════════ */
 function injectProductSchema() {
     const path = resolveRealPath();
-    if (!/\/products\/product\d+\.html/.test(path)) return;
+    const productId = document.querySelector('.product-section[data-product-id]')?.dataset.productId;
+    if (!productId) return;
 
-    fetch('/products.data.json')
-        .then(r => r.json())
+    loadProductData()
         .then(data => {
             // Le fichier products.data.json se termine par un objet "settings" — on filtre
-            const products = Array.isArray(data) ? data.filter(p => p.url) : [];
-            const product = products.find(p => p.url === path);
+            const products = Array.isArray(data) ? data.filter(p => p.url && !p.type) : [];
+            const product = products.find(p => String(p.id) === String(productId));
 
             if (!product) {
                 console.warn('[Product Schema] Aucun produit trouvé pour', path);
                 return;
             }
 
-            const seo = SEO_MAP[path] || {};
-            const canonicalUrl = window.__canonicalUrl || ((seo.site_name === 'Curvafit' ? 'https://curvafit.com' : 'https://bbw4life.com') + path);
+            const seo = SEO_MAP[product.id] || {};
+            const canonicalUrl = window.__canonicalUrl || ('https://curvafit.com' + product.url);
 
             // Construction de la liste des offres (une par variante active)
             const offers = (product.variants || [])
@@ -557,120 +555,82 @@ function injectGlobalHead() {
         }
 
         
-        function injectPageSEO() {
+        async function injectPageSEO() {
     const path = window.location.pathname;
-    const pathWithHtml = path.endsWith('.html') ? path : path + '.html';
-
-    let seo = SEO_MAP[path] || SEO_MAP[pathWithHtml];
-    let rawPath = SEO_MAP[path] ? path : (SEO_MAP[pathWithHtml] ? pathWithHtml : null);
-    const slugMap = window.CURVAFIT_SLUGS || window.BBW_SLUGS;
-
-    // Pretty URL → retrouver le fichier HTML correspondant.
-    if (!seo && slugMap) {
-        const realPath = Object.keys(slugMap).find(
-            key => slugMap[key] === path
-        );
-        if (realPath) {
-            seo = SEO_MAP[realPath];
-            rawPath = realPath;
+    const productId = document.querySelector('.product-section[data-product-id]')?.dataset.productId;
+    let product = null;
+    if (productId) {
+        try {
+            const records = await loadProductData();
+            product = records.find(item => !item.type && String(item.id) === String(productId));
+        } catch (error) {
+            console.error('[SEO] Unable to load product URL:', error);
         }
     }
 
-    const seoSourcePath = rawPath || path;
-    const isProductPage = /^\/products\/product\d+\.html$/.test(seoSourcePath);
-    const isJournalArticle = /^\/blog\/article\d+\.html$/.test(seoSourcePath);
-    if (!seo && (isProductPage || isJournalArticle)) {
+    const articleId = document.body.dataset.articleCard;
+    let article = null;
+    if (articleId) {
+        try {
+            const blogData = await loadBlogArticleData();
+            article = (blogData.cards || []).find(item => String(item.id) === String(articleId)) || null;
+        } catch (error) {
+            console.error('[SEO] Unable to load article URL:', error);
+        }
+    }
+
+    let seo = product ? { ...(SEO_MAP[product.id] || {}) } : (article ? { ...(SEO_MAP[article.id] || {}) } : { ...(SEO_MAP[path] || {}) });
+    if (article) {
+        seo.title = article.seoTitle || seo.title || article.title;
+        seo.description = article.seoDescription || seo.description || article.excerpt || '';
+        seo.og_image = article.image || seo.og_image;
+        seo.site_name = 'Curvafit';
+    }
+    if (path === '/paul-product.html') seo = { ...seo, ...(SEO_MAP[path] || {}) };
+    const isJournalArticle = Boolean(articleId);
+    if (!Object.keys(seo).length && isJournalArticle) {
         const descriptionMeta = document.querySelector('meta[name="description"]');
         const keywordsMeta = document.querySelector('meta[name="keywords"]');
         const imageMeta = document.querySelector('meta[property="og:image"]');
-        seo = {
-            title: document.title || 'Curvafit',
-            description: descriptionMeta ? descriptionMeta.content : '',
-            keywords: keywordsMeta ? keywordsMeta.content : '',
-            og_image: imageMeta ? imageMeta.content : 'https://curvafit.com/img/curva-banner-1.png',
-            site_name: 'Curvafit'
-        };
-        rawPath = seoSourcePath;
+        seo = { title: document.title || 'Curvafit', description: descriptionMeta?.content || '', keywords: keywordsMeta?.content || '', og_image: imageMeta?.content || 'https://curvafit.com/img/curva-banner-1.png', site_name: 'Curvafit' };
     }
+    if (!Object.keys(seo).length) seo = { title: 'BBW4LIFE ? Beauty Has No Size | Plus Size Fashion', description: 'BBW4LIFE ? Bold plus size fashion for curvy women. Beauty Has No Size. Shop dresses, swimwear, beauty and more.', keywords: 'BBW4LIFE, plus size fashion, curvy women, body positive fashion, beauty has no size', og_image: 'https://bbw4life.com/public/og-home.jpg' };
 
-    if (!seo) {
-        seo = {
-            title: 'BBW4LIFE — Beauty Has No Size | Plus Size Fashion',
-            description: 'BBW4LIFE — Bold plus size fashion for curvy women. Beauty Has No Size. Shop dresses, swimwear, beauty and more.',
-            keywords: 'BBW4LIFE, plus size fashion, curvy women, body positive fashion, beauty has no size',
-            og_image: 'https://bbw4life.com/public/og-home.jpg'
-        };
-        rawPath = path;
-    }
-
-    // ── CANONICAL DYNAMIQUE : toujours la version pretty si elle existe ──
-    let canonicalPath = path;
-    if (rawPath && slugMap && slugMap[rawPath]) {
-        canonicalPath = slugMap[rawPath];
-    }
-    const isHomePage = rawPath === '/' || rawPath === '/index' || rawPath === '/index-store.html';
-    const canonicalUrl = isHomePage
-        ? (seo.canonical || 'https://curvafit.com/')
-        : (seo.site_name === 'Curvafit'
-            ? (seo.canonical || 'https://curvafit.com' + canonicalPath)
-            : 'https://bbw4life.com' + canonicalPath);
+    const isHomePage = path === '/' || path === '/index' || path === '/index-store.html';
+    const siteOrigin = seo.site_name === 'Curvafit' || product || article ? 'https://curvafit.com' : 'https://bbw4life.com';
+    const canonicalUrl = product?.url ? siteOrigin + product.url : (article?.url ? siteOrigin + article.url : (seo.canonical || (isHomePage ? 'https://curvafit.com/' : siteOrigin + path)));
     window.__canonicalUrl = canonicalUrl;
-
-    document.title = seo.title;
-    window.__seoTitle = seo.title;
-    document.dispatchEvent(new CustomEvent('seo:ready', { detail: { title: seo.title } }));
+    window.__currentProduct = product;
+    window.__currentArticle = article;
+    window.__currentPageSEO = seo;
+    document.title = seo.title || document.title;
+    window.__seoTitle = document.title;
+    document.dispatchEvent(new CustomEvent('seo:ready', { detail: { title: document.title } }));
 
     function setMeta(selector, attr, value) {
         let el = document.querySelector(selector);
-        if (!el) {
-            el = document.createElement('meta');
-            document.head.appendChild(el);
-        }
+        if (!el) { el = document.createElement('meta'); document.head.appendChild(el); }
         el.setAttribute(attr, value);
     }
-
-    setMeta('meta[name="description"]',   'content', seo.description);
-    setMeta('meta[name="keywords"]',      'content', seo.keywords);
-    setMeta('meta[name="robots"]',        'content', seo.robots || 'index, follow');
-
-    setMeta('meta[property="og:title"]',       'content', seo.title);
-    setMeta('meta[property="og:description"]', 'content', seo.description);
-    setMeta('meta[property="og:image"]',       'content', seo.og_image);
-    setMeta('meta[property="og:url"]',         'content', canonicalUrl);
+    setMeta('meta[name="description"]', 'content', seo.description || '');
+    setMeta('meta[name="keywords"]', 'content', seo.keywords || '');
+    setMeta('meta[name="robots"]', 'content', seo.robots || 'index, follow');
+    setMeta('meta[property="og:title"]', 'content', document.title);
+    setMeta('meta[property="og:description"]', 'content', seo.description || '');
+    setMeta('meta[property="og:image"]', 'content', seo.og_image || 'https://curvafit.com/img/curva-banner-1.png');
+    setMeta('meta[property="og:url"]', 'content', canonicalUrl);
     if (seo.site_name) setMeta('meta[property="og:site_name"]', 'content', seo.site_name);
-
-    setMeta('meta[name="twitter:title"]',       'content', seo.title);
-    setMeta('meta[name="twitter:description"]', 'content', seo.description);
-    setMeta('meta[name="twitter:image"]',       'content', seo.og_image);
-
+    setMeta('meta[name="twitter:title"]', 'content', document.title);
+    setMeta('meta[name="twitter:description"]', 'content', seo.description || '');
+    setMeta('meta[name="twitter:image"]', 'content', seo.og_image || 'https://curvafit.com/img/curva-banner-1.png');
     let canonical = document.querySelector('link[rel="canonical"]');
-    if (!canonical) {
-        canonical = document.createElement('link');
-        canonical.rel = 'canonical';
-        document.head.appendChild(canonical);
-    }
+    if (!canonical) { canonical = document.createElement('link'); canonical.rel = 'canonical'; document.head.appendChild(canonical); }
     canonical.href = canonicalUrl;
 }
 
-/* ════════════════════════════════════════════════════════
-   Résout le vrai chemin (/products/productN.html) à partir
-   d'une pretty URL réécrite par pretty-url.js via
-   history.replaceState() AVANT que ce script (defer) ne tourne.
-   Même logique de fallback que injectPageSEO().
-════════════════════════════════════════════════════════ */
+/* Returns the current HTML page path. */
 function resolveRealPath() {
-    const path = window.location.pathname;
-    if (SEO_MAP[path]) return path;
-    const pathWithHtml = path.endsWith('.html') ? path : path + '.html';
-    if (SEO_MAP[pathWithHtml]) return pathWithHtml;
-    const slugMap = window.CURVAFIT_SLUGS || window.BBW_SLUGS;
-    if (slugMap) {
-        const realPath = Object.keys(slugMap).find(
-            key => slugMap[key] === path
-        );
-        if (realPath) return realPath;
-    }
-    return path;
+    return window.location.pathname;
 }
 
 
@@ -679,21 +639,21 @@ function resolveRealPath() {
 ════════════════════════════════════════════════════════ */
 function injectBreadcrumbSchema() {
     const path = resolveRealPath();
-    const seo = SEO_MAP[path] || {};
+    const seo = window.__currentPageSEO || SEO_MAP[path] || {};
     const isCurvafitPage = seo.site_name === 'Curvafit';
     const siteOrigin = isCurvafitPage ? 'https://curvafit.com' : 'https://bbw4life.com';
     const rawTitle = window.__seoTitle || document.title;
-    const pageName = String(rawTitle).split('|')[0].trim();
+    const pageName = window.__currentProduct?.breadcrumb_title || String(rawTitle).split('|')[0].trim().split(/\s+/).filter(Boolean).slice(0, 4).join(' ');
     const canonicalUrl = window.__canonicalUrl || (siteOrigin + path);
 
     const items = [{ name: 'Home', url: siteOrigin + '/' }];
 
-    if (/^\/products\/product\d+\.html/.test(path)) {
+    if (window.__currentProduct) {
         items.push({ name: isCurvafitPage ? 'Guides' : 'Shop', url: isCurvafitPage ? 'https://curvafit.com/#curvafit-guides' : 'https://curvafit.com/collections/curvafit-all-products.html' });
         items.push({ name: pageName, url: canonicalUrl });
     } else if (/^\/blog\/blog\.html/.test(path)) {
         items.push({ name: 'Journal', url: canonicalUrl });
-    } else if (/^\/blog\/article/.test(path)) {
+    } else if (window.__currentArticle) {
         items.push({ name: 'Journal', url: 'https://bbw4life.com/blog/blog.html' });
         items.push({ name: pageName, url: canonicalUrl });
     } else if (/^\/policies\//.test(path) || /^\/collections\//.test(path) || /^\/page\//.test(path)) {
@@ -761,9 +721,10 @@ function injectFaqSchema() {
 
 
 injectGlobalHead().then(() => {
-    injectPageSEO();
-    injectBlogSchema();
-    injectProductSchema();
-    injectBreadcrumbSchema();
-    injectFaqSchema();
+    injectPageSEO().then(() => {
+        injectBlogSchema();
+        injectProductSchema();
+        injectBreadcrumbSchema();
+        injectFaqSchema();
+    });
 });

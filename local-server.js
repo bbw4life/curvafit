@@ -97,7 +97,7 @@ const server = http.createServer((req, res) => {
   // reload _redirects on the fly so edits don't require a server restart
   try { rules = parseRedirects(path.join(ROOT, '_redirects')); } catch (_) {}
 
-  // 1) try to serve a real static file first (covers /products/product1.html,
+  // 1) try to serve a real static file first (covers /products/<configured-product-url>,
   //    /style-store.css, /script.js, images, etc. -- normal site browsing)
   let realPath = pathname === '/' ? '/index-store.html' : pathname;
   let filePath = safeJoin(ROOT, realPath);

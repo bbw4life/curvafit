@@ -59,9 +59,8 @@
   function getProductUrl(id) {
     if (typeof window.getProductUrl === 'function') return window.getProductUrl(id);
     const prods = window.__allProducts || [];
-    const idx = prods.findIndex(function (p) { return String(p.id) === String(id); });
-    if (idx === -1) return '/collections/curvafit-all-products.html';
-    return '/products/product' + (idx + 1) + '.html';
+    const product = prods.find(function (p) { return String(p.id) === String(id); });
+    return product && product.url ? product.url : '/collections/curvafit-all-products.html';
   }
 
   function upgradeImg(url, size) {
@@ -72,148 +71,6 @@
   function setText(id, val) {
     const el = document.getElementById(id);
     if (el) el.textContent = val;
-  }
-
-  /* ════════════════════════════════════════════════════
-     CART SHARE — SLUG MAP (partagé entre share + receiver)
-  ════════════════════════════════════════════════════ */
-  const CART_SLUG_MAP = {
-  'Pdg-Francenel-product1':  'glam-heels-cross-strap-stiletto-sandals',
-  'Pdg-Francenel-product2':  'retrorun-sneakers-chunky-sole-street-style',
-  'Pdg-Francenel-product3':  'bohoflip-sandals-embroidered-boho-flip-flops',
-  'Pdg-Francenel-product4':  'powerheels-12cm-stiletto-pumps',
-  'Pdg-Francenel-product5':  'winterboost-boots-ankle-boots',
-  'Pdg-Francenel-product6':  'colorstilettos-vibrant-stiletto-flip-flops',
-  'Pdg-Francenel-product7':  'nightchic-dress-mock-neck-long-sleeve-printed',
-  'Pdg-Francenel-product8':  'slitlux-dress-cutout-slit-round-neck',
-  'Pdg-Francenel-product9':  'plaidoverall-dress-wide-strap-dungaree',
-  'Pdg-Francenel-product10': 'floralflounce-dress-surplice-flounce-sleeve-maxi',
-  'Pdg-Francenel-product11': 'vintagesquare-dress-printed-square-neck',
-  'Pdg-Francenel-product12': 'paisleybelt-dress-orange-floral-print-belted',
-  'Pdg-Francenel-product13': 'meshduo-set-sheer-mesh-long-dress-suit',
-  'Pdg-Francenel-product14': 'meshglam-dress-solid-color-stitching-maxi',
-  'Pdg-Francenel-product15': 'linenbreeze-dress-cotton-linen-button-down',
-  'Pdg-Francenel-product16': 'stripedmini-dress-vneck-long-sleeve',
-  'Pdg-Francenel-product17': 'loungerobe-loose-sleepwear-bathrobe',
-  'Pdg-Francenel-product18': 'lacenight-dress-sexy-short-strap-lace-nightdress',
-  'Pdg-Francenel-product19': 'lacethong-set-sheer-lace-skirt-lingerie',
-  'Pdg-Francenel-product20': 'solidsexy-bikini-high-waist-hot-swimsuit',
-  'Pdg-Francenel-product21': 'curvebikini-solid-color-high-waist-swimwear',
-  'Pdg-Francenel-product22': 'leopardnight-set-mesh-pajama-lingerie-dress',
-  'Pdg-Francenel-product23': 'supportbra-large-cup-breathable-mesh-bra',
-  'Pdg-Francenel-product24': 'laceromper-jumpsuit-lace-splicing-thong',
-  'Pdg-Francenel-product25': 'stripedbikini-print-striped-swimwear',
-  'Pdg-Francenel-product26': 'tubebikinii-tube-top-swimsuit',
-  'Pdg-Francenel-product27': 'ruffleone-bikini-vneck-ruffled-one-piece',
-  'Pdg-Francenel-product28': 'bandagebikini-solid-color-bandage-swimsuit',
-  'Pdg-Francenel-product29': 'contrastone-piece-contrasting-color-swimwear',
-  'Pdg-Francenel-product30': 'premiumbikini-plus-size-swimsuit-collection',
-  'Pdg-Francenel-product31': 'irregulartop-loose-round-neck-irregular-hem',
-  'Pdg-Francenel-product32': 'christmassweat-casual-holiday-sweatshirt',
-  'Pdg-Francenel-product33': 'dalmationshorts-high-waist-dalmatian-print',
-  'Pdg-Francenel-product34': 'leopardshirt-irregular-collar-spliced-blouse',
-  'Pdg-Francenel-product35': 'drawstringpants-casual-pants-with-pockets',
-  'Pdg-Francenel-product36': 'cropslimpants-mens-drawstring-cropped-pants',
-  'Pdg-Francenel-product37': 'haremprints-printed-harem-trousers-men',
-  'Pdg-Francenel-product38': 'loosejeans-mens-relaxed-fit-denim',
-  'Pdg-Francenel-product39': 'britishloafers-formal-tassel-party-shoes-men',
-  'Pdg-Francenel-product40': 'airmesh-runners-professional-sports-sneakers-men',
-  'Pdg-Francenel-product41': 'leathercasuals-mens-breathable-flat-sneakers',
-  'Pdg-Francenel-product42': 'businessdress-shoes-classic-wedding-formal',
-  'Pdg-Francenel-product43': 'hollowsneakers-mesh-big-size-fashion-shoes-men',
-  'Pdg-Francenel-product44': 'tendtrainers-mens-outdoor-sport-sneakers',
-  'Pdg-Francenel-product45': 'patentloafers-luxury-patent-leather-party-shoes',
-  'Pdg-Francenel-product46': 'collarshirt-mens-plus-size-button-down',
-  'Pdg-Francenel-product47': 'geopolo-shirt-geometric-print-men-polo',
-  'Pdg-Francenel-product48': 'stripedcollar-sweater-mens-casual-knit',
-  'Pdg-Francenel-product49': 'turtlenecklux-mens-plus-size-turtleneck-sweater',
-  'Pdg-Francenel-product50': 'hikejacket-waterproof-outdoor-jacket',
-  'Pdg-Francenel-product51': 'roundneck-sweatshirt-mens-plus-size-pullover',
-  'Pdg-Francenel-product52': 'nailbond-glue-strong-uv-nail-tips-adhesive',
-  'Pdg-Francenel-product53': 'bownails-manicure-long-almond-fake-nails',
-  'Pdg-Francenel-product54': 'nailrepair-lotion-nourishing-nail-solution',
-  'Pdg-Francenel-product55': 'browdye-pencil-waterproof-quick-dry-eyebrow',
-  'Pdg-Francenel-product56': 'curl-volume-mascara-4d-waterproof-formula',
-  'Pdg-Francenel-product57': 'browkit-pro-waterproof-eyebrow-stencil-cream',
-  'Pdg-Francenel-product58': 'obsidian-lip-balm-warming-moisture-treatment',
-  'Pdg-Francenel-product59': 'tearoff-lip-gloss-4-color-long-lasting-peel',
-  'Pdg-Francenel-product60': 'gingerclean-pads-ginger-lemon-makeup-remover',
-  'Pdg-Francenel-product61': 'deeprepair-hair-mask-moisturizing-smoothing',
-  'Pdg-Francenel-product62': 'batanaglow-oil-moisturizing-hair-care',
-  'Pdg-Francenel-product63': 'batanaboost-oil-120ml-hair-growth-conditioner',
-  'Pdg-Francenel-product64': 'poreclean-gel-deep-exfoliating-anti-acne',
-  'Pdg-Francenel-product65': 'knucklewhite-serum-hand-joint-skin-brightener',
-  'Pdg-Francenel-product66': 'propolis-glow-essence-brightening-facial-serum',
-  'Pdg-Francenel-product67': 'menglow-cream-concealing-brightening-lazy-cream',
-  'Pdg-Francenel-product68': 'iceglow-grid-set-silicone-facial-cooling-tool',
-  'Pdg-Francenel-product69': 'glamsatin-dress-black-halter-ruched-maxi',
-  'Pdg-Francenel-product70': 'powersuit-ivory-structured-skirt-suit',
-  'Pdg-Francenel-product71': 'bohofloral-maxi-wrap-floral-bishop-sleeve-dress',
-  'Pdg-Francenel-product72': 'cozylounge-set-cream-tank-beige-wide-leg',
-  'Pdg-Francenel-product73': 'blushlace-gown-lace-cap-sleeve-empire-maxi',
-  'Pdg-Francenel-product74': 'tealempire-gown-sleeveless-vneck-formal-maxi',
-  'Pdg-Francenel-product75': 'jacquardpower-suit-multicolor-floral-brocade',
-  'Pdg-Francenel-product76': 'patchlace-flats-leisure-patchwork-shoelace-sneakers',
-  'Pdg-Francenel-product77': 'warmstep-boots-padded-fur-lined-winter-sneakers',
-  'Pdg-Francenel-product78': 'platformwalk-sneakers-vulcanized-plus-size-shoes',
-  'Pdg-Francenel-product79': 'stripewrap-bodycon-short-sleeve-bandage-dress',
-  'Pdg-Francenel-product80': 'flarefit-dress-spring-flared-sleeve-hip-hugging',
-  'Pdg-Francenel-product81': 'officestripe-shirt-dress-patchwork-streetwear-midi',
-  'Pdg-Francenel-product82': 'drawshirt-dress-drawstring-shirt-collar-streetwear',
-  'Pdg-Francenel-product83': 'autumnvneck-maxi-high-waist-family-matching-dress',
-  'Pdg-Francenel-product84': 'beltedbanquet-dress-long-sleeve-printed-high-waist',
-  'Pdg-Francenel-product85': 'woventassel-bag-hand-crochet-shoulder-bag',
-  'Pdg-Francenel-product86': 'koreantrend-bag-small-messenger-bag',
-  'Pdg-Francenel-product87': 'blocksquare-bag-color-blocked-mini-bag',
-  'Pdg-Francenel-product88': 'rattanring-tote-hand-knitted-beach-bag',
-  'Pdg-Francenel-product89': 'commutercanvas-tote-multi-pocket-zipper-bag',
-  'Pdg-Francenel-product90': 'embroidtote-bag-leather-top-handle-crossbody',
-  'Pdg-Francenel-product91': 'texturedmini-bag-japanese-style-hand-bag',
-  'Pdg-Francenel-product92': 'retroniche-bag-large-capacity-shoulder-messenger',
-  'Pdg-Francenel-product93': 'leopardunderarm-bag-retro-drawstring-crossbody',
-  'Pdg-Francenel-product94': 'metalchain-clutch-trendy-evening-party-bag',
-  'Pdg-Francenel-product95': 'patterntote-bag-earring-decorated-shoulder-tote',
-  'Pdg-Francenel-product96': 'pleatedtwo-piece-solid-color-skirt-set',
-  'Pdg-Francenel-product97': 'onepiece-swim-plus-size-solid-swimsuit',
-  'Pdg-Francenel-product98': 'gilded-gala-gown-sequin-bodice-tiered-tulle',
-  'Pdg-Francenel-product99': 'midnightvelvet-sheath-three-quarter-sleeve-bodycon',
-  'Pdg-Francenel-product100': 'velvetwrap-jumpsuit-gold-belt-wide-leg',
-  'Pdg-Francenel-product101': 'savannahprint-sundress-tribal-tiered-mini',
-  'Pdg-Francenel-product102': 'classictrench-coat-belted-double-breasted',
-  'Pdg-Francenel-product103': 'tiefront-sheath-cap-sleeve-wrap-detail',
-  'Pdg-Francenel-product104': 'slouchsuede-boots-knee-high-block-heel',
-  'Pdg-Francenel-product105': 'velvettailored-blazer-peak-lapel-jacket',
-  'Pdg-Francenel-product106': 'colorblockmidi-stripe-detail-sheath-dress',
-  'Pdg-Francenel-product107': 'houndstoothtweed-set-button-front-skirt-dress',
-  'Pdg-Francenel-product108': 'rufflecascade-sheath-draped-side-detail',
-  'Pdg-Francenel-product109': 'tweedshift-dress-cuffed-sleeve-classic',
-  'Pdg-Francenel-product110': 'polkadotblouse-set-wide-leg-belted-trouser',
-  'Pdg-Francenel-product111': 'autumncanvas-boots-mens-high-top-workwear',
-  'Pdg-Francenel-product112': 'notietrend-sneakers-mens-leather-slip-on',
-  'Pdg-Francenel-product113': 'martinboots-mens-high-top-outdoor-workwear',
-  'Pdg-Francenel-product114': 'meshdad-sneakers-mens-breathable-casual',
-  'Pdg-Francenel-product115': 'evaslides-slippers-mens-house-eva-sole',
-  'Pdg-Francenel-product116': 'solidtee-mens-short-sleeve-slim-fit',
-  'Pdg-Francenel-product117': 'icesilk-tee-mens-vneck-quick-dry-fitness',
-  'Pdg-Francenel-product118': 'classictee-multipack-mens-vneck-whiteblack',
-  'Pdg-Francenel-product119': 'ledfacial-mask-skincare-beauty-salon',
-  'Pdg-Francenel-product120': 'liftpro-instrument-neck-face-beauty',
-  'Pdg-Francenel-product121': 'laikou-vitaminc-skincare-cleanser',
-  'Pdg-Francenel-product122': 'hyalasunscreen-water-sensitive-50ml',
-  'Pdg-Francenel-product123': 'hydramist-skin-moisturizing-spray',
-  'Pdg-Francenel-product124': 'blackgray-outfit-set-plus-size-printed',
-  'Pdg-Francenel-product125': 'cinchedtop-pants-set-plus-size-straight-leg',
-  'Pdg-Francenel-product126': 'lacejacket-dress-skirt-set-round-neck',
-  'Pdg-Francenel-product127': 'tieup-widepants-set-casual-high-waist',
-  'Pdg-Francenel-product128': 'printedcasual-set-plus-size-comfortable',
-  'Pdg-Francenel-product129': 'lacepajama-set-plus-size-shorts',
-  'Pdg-Francenel-product130': 'looseloung-sportswear-set-plus-size',
-  'Pdg-Francenel-product131': 'geopattern-shirt-pants-set-high-waist',
-  'Pdg-Francenel-product132': 'threepiece-set-mens-large-size-casual',
-};
-
-  function getCartShareSlugMap() {
-    return window.BBW_WISHLIST_SLUG_MAP || CART_SLUG_MAP;
   }
 
   /* ════════════════════════════════════════════════════
@@ -1164,19 +1021,13 @@
     function buildCartShareUrl() {
       var cart = getCart();
       if (!cart.length) return null;
-      // Répète le slug autant de fois que sa quantité (ex: 5x noir → id,id,id,id,id)
-      // — le récepteur (initCartShareReceiver) incrémente déjà la quantité de
-      // 1 pour chaque occurrence du même id dans la liste, donc c'est ici,
-      // à la construction du lien, qu'il faut refléter la vraie quantité.
-      var slugsList = [];
-      var slugMap = getCartShareSlugMap();
+      var idsList = [];
       cart.forEach(function (i) {
-        var slug = slugMap[i.id] || i.id;
         var qty  = i.quantity > 0 ? i.quantity : 1;
-        for (var n = 0; n < qty; n++) slugsList.push(slug);
+        for (var n = 0; n < qty; n++) idsList.push(i.id);
       });
-      var slugs = slugsList.join(',');
-      return window.location.origin + '/bbw4life/cart?cart_share=' + encodeURIComponent(slugs);
+      var ids = idsList.join(',');
+      return window.location.origin + '/cart.html?cart_share=' + encodeURIComponent(ids);
     }
 
     function buildProductLines() {
@@ -1359,11 +1210,6 @@
     var ids = decodeURIComponent(sharedIds).split(',').filter(Boolean);
     if (!ids.length) return;
 
-    var reverseMap = {};
-    var slugMap = getCartShareSlugMap();
-    Object.keys(slugMap).forEach(function(k) { reverseMap[slugMap[k]] = k; });
-    ids = ids.map(function(s) { return reverseMap[s] || s; });
-
     function addSharedToCart() {
       var allProducts = window.__allProducts || [];
       var added = 0;
@@ -1517,8 +1363,8 @@
 
   function getProductUrl(id, allProducts) {
     if (typeof window.getProductUrl === 'function') return window.getProductUrl(id);
-    var idx = (allProducts || []).findIndex(function (p) { return p.id === id; });
-    return idx === -1 ? '/collections/curvafit-all-products.html' : '/products/product' + (idx + 1) + '.html';
+    var product = (allProducts || []).find(function (p) { return String(p.id) === String(id); });
+    return product && product.url ? product.url : '/collections/curvafit-all-products.html';
   }
 
   function fmt(price) {

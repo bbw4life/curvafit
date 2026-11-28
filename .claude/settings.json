@@ -135,7 +135,7 @@
       "Skill(artifact-design:*)",
       "Bash(grep -oE '#[0-9a-fA-F]{3,8}' products/products.css)",
       "Bash(grep -oE '#[0-9a-fA-F]{3,8}' products/products-globales.css)",
-      "Bash(curl -s -o /dev/null -w \"%{http_code}\\\\n\" http://127.0.0.1:8725/products/product1.html --max-time 5)",
+      "Bash(curl -s -o /dev/null -w \"%{http_code}\\\\n\" http://127.0.0.1:8725/products/gentle-walking.html --max-time 5)",
       "Bash(node \"C:\\\\Users\\\\paulf\\\\AppData\\\\Local\\\\Temp\\\\claude\\\\c--Users-paulf-OneDrive-Desktop-bbw4life\\\\d1def439-0325-47b0-80a1-34db23d2bb14\\\\scratchpad\\\\test-product1.js\")",
       "Bash(node \"C:\\\\Users\\\\paulf\\\\AppData\\\\Local\\\\Temp\\\\claude\\\\c--Users-paulf-OneDrive-Desktop-bbw4life\\\\d1def439-0325-47b0-80a1-34db23d2bb14\\\\scratchpad\\\\p1-badge-check.js\")",
       "Bash(node \"C:\\\\Users\\\\paulf\\\\AppData\\\\Local\\\\Temp\\\\claude\\\\c--Users-paulf-OneDrive-Desktop-bbw4life\\\\d1def439-0325-47b0-80a1-34db23d2bb14\\\\scratchpad\\\\p1-mobile.js\")",

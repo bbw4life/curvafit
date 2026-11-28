@@ -9914,7 +9914,7 @@ body.bbw-sets-popup-open .skel-shimmer {
   --hero-btn-hover-bg: var(--cf-primary);
 }
 .home-page .bbw-hero-banner {
-  background: linear-gradient(135deg, #24104c 0%, var(--cf-primary-strong) 58%, #613078 100%);
+  background: linear-gradient(135deg, #ffffff 0%, #ffffff 68%, #eee4fa 100%);
 }
 .home-page .bbw-hero-banner::after {
   background: linear-gradient(90deg, transparent, rgba(232, 67, 135, 0.75), transparent);

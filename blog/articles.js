@@ -26,9 +26,7 @@ document.addEventListener('DOMContentLoaded', function () {
       }
 
       var articlePath = new URL(cardData.url, window.location.origin).pathname;
-      var slugMap = window.CURVAFIT_SLUGS || window.BBW_SLUGS || {};
-      var canonicalPath = slugMap[articlePath] || articlePath;
-      var canonicalUrl = new URL(canonicalPath, window.location.origin).href;
+      var canonicalUrl = new URL(articlePath, window.location.origin).href;
       var seoTitle = cardData.seoTitle || (cardData.title + ' | Curvafit Journal');
       var seoDescription = cardData.seoDescription || cardData.excerpt;
       var canonicalLink = document.querySelector('link[rel="canonical"]');
